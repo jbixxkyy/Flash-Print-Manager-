@@ -14,6 +14,28 @@ export function createSlicerBridgeRouter(config) {
   const octoServerVersion = "1.10.3";
   const octoApiVersion = "0.1";
 
+  function readAuthorizationToken(headerValue) {
+    const raw = String(headerValue || "").trim();
+    if (!raw) return "";
+
+    const bearerMatch = raw.match(/^bearer\s+(.+)$/i);
+    if (bearerMatch) {
+      return bearerMatch[1].trim();
+    }
+
+    const basicMatch = raw.match(/^basic\s+(.+)$/i);
+    if (!basicMatch) return "";
+
+    try {
+      const decoded = Buffer.from(basicMatch[1], "base64").toString("utf8");
+      const separatorIndex = decoded.indexOf(":");
+      if (separatorIndex === -1) return decoded.trim();
+      return decoded.slice(separatorIndex + 1).trim();
+    } catch {
+      return "";
+    }
+  }
+
   function getConfiguredApiKey() {
     const explicit = String(config?.auth?.slicerApiKey || "").trim();
     if (explicit) return explicit;
@@ -39,6 +61,11 @@ export function createSlicerBridgeRouter(config) {
   }
 
   function requireApiKey(req, _res, next) {
+    if (config?.auth?.loginRequired === false) {
+      next();
+      return;
+    }
+
     const expected = getConfiguredApiKey();
     if (!expected) {
       next(Object.assign(new Error("set auth.slicerApiKey or auth.password in config.json"), {
@@ -50,8 +77,13 @@ export function createSlicerBridgeRouter(config) {
 
     const provided = String(
       req.header("x-api-key")
+      || req.header("X-Api-Key")
+      || req.header("X-API-Key")
+      || readAuthorizationToken(req.header("authorization"))
       || req.query.apikey
       || req.query.api_key
+      || req.body?.apikey
+      || req.body?.api_key
       || ""
     ).trim();
 

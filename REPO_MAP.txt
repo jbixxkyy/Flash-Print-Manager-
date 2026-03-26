@@ -78,7 +78,7 @@ Frontend Files
 --------------
 - public/index.html
   Main dashboard/file-manager UI with embedded script and styles.
-  Includes tabs for Dashboard, Files, Devices, Activity, Settings.
+  Includes tabs for Dashboard, Files, Devices, Settings.
   Files tab actions wire to:
   - upload
   - print/start

@@ -10,25 +10,18 @@ This is a separate Node/Express rewrite created beside the Rust project. The Rus
 4. Run `npm run dev`
 5. Open `http://localhost:8080`
 
-## Permanent Public URL (same link every time)
+## Remote Access With Tailscale
 
-Use Cloudflare Tunnel with your own domain/subdomain.
+Use Tailscale if you want to open Print Pilot from your other devices without exposing it publicly.
 
-1. Follow `PERMANENT_URL_SETUP.md` once.
-2. Copy `.env.tunnel.example` to `.env.tunnel` and paste your tunnel token.
-3. Run `start-permanent-url.bat`.
+1. Install Tailscale on this machine and sign in.
+2. Install Tailscale on the phone, tablet, or laptop you want to use remotely.
+3. Run `sudo tailscale up` on this machine if it is not already connected.
+4. Run `chmod +x start-tailscale.sh` once.
+5. Run `./start-tailscale.sh`
+6. Open `http://<this-machine-tailscale-ip>:8080` from another device on your tailnet.
 
-After setup, you always use the same URL (example: `https://app.yourdomain.com`).
-
-## Free Public URL (no domain needed)
-
-This is fully free but the URL changes each time you start it.
-
-1. Run `npm install`
-2. Double-click `start-free-url.bat`
-3. Copy the `https://...` URL from the tunnel window
-
-Keep both terminal windows open while you use the app remotely.
+This is private to your tailnet. If you need a true public URL later, that is a different setup.
 
 ## Orca Upload Bridge (Orca -> Website -> Printer)
 
@@ -40,12 +33,12 @@ This server now exposes an OctoPrint-compatible upload bridge:
 Use in Orca as:
 
 1. Host type: `OctoPrint`
-2. URL: `https://your-url` (do not add `/octoprint` manually if Orca appends `/api/...`)
+2. URL: `http://<tailscale-ip>:8080` (do not add `/octoprint` manually if Orca appends `/api/...`)
 3. API key: value from `config.json -> auth.slicerApiKey`
 
 If your Orca profile needs a custom path base, use:
 
-- Base URL: `https://your-url/octoprint`
+- Base URL: `http://<tailscale-ip>:8080/octoprint`
 
 Optional printer selection:
 

@@ -245,9 +245,98 @@
     .mini-tile { border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 5px; background: rgba(255, 255, 255, 0.018); padding: 10px; display: grid; gap: 5px; }
     .mini-tile span { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
     .mini-tile strong { font-size: 0.88rem; font-weight: 700; overflow-wrap: anywhere; }
-    .action-button { width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 5px; background: rgba(255, 255, 255, 0.02); color: var(--text); font-size: 0.76rem; font-weight: 650; }
+    .action-button { width: 100%; min-height: 36px; border: 1px solid var(--line); border-radius: 9px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)); color: var(--text); font-size: 0.76rem; font-weight: 700; }
     .file-action.danger, .action-button.danger { color: #f3c6c6; border-color: rgba(211, 95, 95, 0.18); background: rgba(211, 95, 95, 0.08); }
     .action-status { min-height: 16px; color: var(--muted); font-size: 0.72rem; }
+
+    /* =========================================
+    CURRENT JOB SECTION STYLES
+    ========================================= */
+    .current-job-layout { display: grid; grid-template-columns: 1fr 120px; gap: 16px; align-items: start; }
+    .job-info-section { display: grid; gap: 12px; }
+    .job-status-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .job-file-name { font-size: 1.1rem; font-weight: 700; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .job-status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+    .job-status-badge.idle { color: var(--muted); background: rgba(255, 255, 255, 0.05); }
+    .job-status-badge.printing { color: var(--good); background: rgba(47, 191, 113, 0.1); border: 1px solid rgba(47, 191, 113, 0.18); }
+    .job-status-badge.paused { color: var(--warn); background: rgba(216, 162, 60, 0.1); border: 1px solid rgba(216, 162, 60, 0.18); }
+    .job-status-badge.error { color: var(--bad); background: rgba(211, 95, 95, 0.1); border: 1px solid rgba(211, 95, 95, 0.18); }
+    .job-progress-section { display: grid; gap: 12px; }
+    .progress-display { display: grid; gap: 8px; }
+    .progress-label { display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; }
+    .progress-label span { color: var(--muted); }
+    .progress-label strong { color: var(--text); font-weight: 700; }
+    .progress-bar-container { position: relative; }
+    .progress-bar-bg { height: 12px; border-radius: 6px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.05); overflow: hidden; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent-strong), var(--accent)); border-radius: 5px; transition: width 300ms ease; }
+    .job-details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .job-detail-item { display: grid; gap: 4px; }
+    .detail-label { color: var(--muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; }
+    .detail-value { color: var(--text); font-size: 0.82rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+    .job-thumbnail-section { display: grid; place-items: center; }
+    .job-thumbnail-container { width: 120px; height: 90px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.08); background: linear-gradient(135deg, rgba(18, 20, 25, 0.8), rgba(24, 27, 32, 0.8)); display: grid; place-items: center; overflow: hidden; }
+    .job-thumbnail-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .job-thumbnail-placeholder { display: grid; gap: 8px; justify-items: center; text-align: center; color: var(--muted); font-size: 0.7rem; padding: 8px; }
+    .job-thumbnail-placeholder svg { opacity: 0.6; }
+    .job-primary-actions {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .cool-btn {
+      border: 1px solid rgba(88, 166, 255, 0.22);
+      border-radius: 10px;
+      min-height: 40px;
+      background: linear-gradient(180deg, rgba(88, 166, 255, 0.22), rgba(88, 166, 255, 0.07));
+      color: #eaf4ff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .cool-btn.secondary {
+      border-color: rgba(255, 255, 255, 0.16);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+      color: var(--text);
+    }
+    .cool-btn.danger {
+      border-color: rgba(240, 88, 88, 0.33);
+      background: linear-gradient(180deg, rgba(240, 88, 88, 0.22), rgba(211, 95, 95, 0.11));
+      color: #ffe8e8;
+    }
+    .cool-btn:hover {
+      border-color: rgba(88, 166, 255, 0.4);
+      box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.18), 0 0 20px rgba(88, 166, 255, 0.2);
+      transform: translateY(-1px);
+    }
+    .tuning-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .tuning-field {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tuning-field input {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(13, 15, 19, 0.7);
+      color: var(--text);
+      padding: 0 10px;
+    }
+    .tuning-field input:focus {
+      outline: none;
+      border-color: rgba(88, 166, 255, 0.5);
+      box-shadow: 0 0 0 2px rgba(88, 166, 255, 0.15);
+    }
 
     /* =========================================
     🔴 BUTTON SYSTEM (EDIT HERE)
@@ -450,6 +539,8 @@
     ========================================= */
     .files-toolbar, .files-toolbar-left, .files-toolbar-right, .upload-row, .file-actions, .setting-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .files-toolbar { justify-content: space-between; }
+    .files-toolbar-left { flex: 1 1 640px; }
+    .files-toolbar-right { flex-shrink: 0; }
     .filter-chip { height: 32px; padding: 0 11px; font-size: 0.74rem; font-weight: 650; color: var(--muted); }
     .filter-chip.active {
       color: #eaf4ff;
@@ -457,11 +548,290 @@
       background: linear-gradient(180deg, rgba(66, 156, 255, 0.3), rgba(47, 129, 247, 0.14));
       box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.12), 0 0 18px rgba(88, 166, 255, 0.16);
     }
-    .upload-row input[type="file"] { max-width: 320px; color: var(--muted); font-size: 0.75rem; }
-    .setting-row { justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.035); }
+    .files-toolbar-divider {
+      width: 1px;
+      align-self: stretch;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .upload-shell {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.9fr);
+      align-items: start;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.015)),
+        radial-gradient(circle at top right, rgba(88, 166, 255, 0.09), transparent 32%);
+    }
+    .upload-row {
+      gap: 12px;
+      align-items: stretch;
+      flex-wrap: nowrap;
+    }
+    .upload-picker {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 8px;
+      background: rgba(9, 12, 16, 0.34);
+    }
+    .upload-picker input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .upload-picker-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid rgba(88, 166, 255, 0.28);
+      border-radius: 6px;
+      background: linear-gradient(180deg, rgba(66, 156, 255, 0.18), rgba(47, 129, 247, 0.08));
+      color: #eaf4ff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .upload-picker-copy {
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+    .upload-picker-name {
+      min-width: 0;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 650;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .upload-picker-meta {
+      color: var(--soft);
+      font-size: 0.7rem;
+    }
+    .upload-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .upload-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 650;
+    }
+    .upload-option input {
+      accent-color: var(--accent);
+    }
+    .upload-meta {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(240px, 320px);
+      gap: 12px;
+      align-items: start;
+    }
+    .settings-shell {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: minmax(0, 0.95fr) minmax(320px, 1.15fr);
+      align-items: start;
+    }
+    .settings-stack {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+    .settings-panel {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01)),
+        rgba(255, 255, 255, 0.012);
+      overflow: hidden;
+    }
+    .settings-panel-head {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      display: grid;
+      gap: 4px;
+    }
+    .settings-panel-head h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .settings-panel-head p {
+      margin: 0;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .settings-panel-body {
+      padding: 8px 16px 16px;
+      display: grid;
+      gap: 0;
+    }
+    .settings-general-grid {
+      display: grid;
+      gap: 0;
+    }
+    .settings-manage-grid {
+      display: grid;
+      gap: 14px;
+    }
+    .settings-form-card {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.015);
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+    .settings-form-head {
+      display: grid;
+      gap: 4px;
+    }
+    .settings-form-head strong {
+      color: var(--text);
+      font-size: 0.82rem;
+    }
+    .settings-form-head span {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
+    .settings-field-grid {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .settings-field-grid .setting-control:last-child {
+      grid-column: auto;
+    }
+    .settings-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .settings-action-row .action-status {
+      flex: 1 1 220px;
+      min-height: 18px;
+    }
+    .printer-cards {
+      display: grid;
+      gap: 10px;
+    }
+    .printer-card {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0.01)),
+        rgba(255, 255, 255, 0.015);
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+    .printer-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .printer-card-title {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+    .printer-card-title strong {
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .printer-card-title span {
+      color: var(--muted);
+      font-size: 0.72rem;
+      overflow-wrap: anywhere;
+    }
+    .printer-card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(88, 166, 255, 0.18);
+      background: rgba(88, 166, 255, 0.08);
+      color: #dcebff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .printer-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .printer-meta {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 8px 9px;
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+    .printer-meta span {
+      color: var(--soft);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    .printer-meta strong {
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    .printer-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .printer-card-actions .action-status {
+      flex: 1 1 180px;
+    }
+    .setting-row { justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.035); }
     .setting-row:last-child { border-bottom: 0; }
     .setting-copy { display: grid; gap: 4px; }
-    .setting-title { font-size: 0.78rem; font-weight: 650; color: var(--text); }
+    .setting-title { font-size: 0.8rem; font-weight: 650; color: var(--text); }
     .setting-subtitle { font-size: 0.72rem; color: var(--muted); }
     .setting-control, .setting-select {
       border: 1px solid var(--line);
@@ -472,21 +842,54 @@
     }
     .setting-control { padding: 0 10px; min-width: 72px; }
     .setting-select { padding: 0 8px; }
-    .table-wrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: linear-gradient(180deg, rgba(25, 28, 33, 0.98), rgba(21, 24, 28, 0.98)); }
-    table { width: 100%; border-collapse: collapse; }
-    thead th { padding: 10px 12px; background: rgba(255, 255, 255, 0.016); border-bottom: 1px solid var(--line); color: var(--soft); text-align: left; font-size: 0.66rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; white-space: nowrap; }
-    thead th:last-child, tbody td:last-child { text-align: right; }
-    tbody tr { transition: background 120ms ease; }
-    tbody tr:nth-child(even) { background: var(--row-alt); }
-    tbody tr:hover { background: var(--row-hover); }
-    tbody td { padding: 10px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.035); font-size: 0.76rem; color: var(--muted); vertical-align: middle; white-space: nowrap; }
-    tbody tr:last-child td { border-bottom: 0; }
-    .file-name-cell { color: var(--text); font-weight: 650; max-width: 0; white-space: normal; }
-    .file-name-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .files-browser-shell {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.75fr);
+      align-items: start;
+    }
+    .files-list-panel {
+      min-width: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .files-list {
+      min-width: 0;
+      display: grid;
+      gap: 10px;
+    }
+    .file-card {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0.01)),
+        linear-gradient(180deg, rgba(25, 28, 33, 0.98), rgba(21, 24, 28, 0.98));
+      transition: border-color 130ms ease, background 130ms ease, transform 120ms ease, box-shadow 130ms ease;
+    }
+    .file-card:hover {
+      border-color: rgba(88, 166, 255, 0.16);
+      background:
+        linear-gradient(180deg, rgba(88, 166, 255, 0.045), rgba(88, 166, 255, 0.015)),
+        linear-gradient(180deg, rgba(25, 28, 33, 0.98), rgba(21, 24, 28, 0.98));
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
+    }
+    .file-card.selected {
+      border-color: rgba(88, 166, 255, 0.35);
+      background:
+        linear-gradient(180deg, rgba(66, 156, 255, 0.11), rgba(47, 129, 247, 0.03)),
+        linear-gradient(180deg, rgba(25, 28, 33, 0.98), rgba(21, 24, 28, 0.98));
+      box-shadow: inset 2px 0 0 rgba(88, 166, 255, 0.7), 0 14px 28px rgba(10, 18, 28, 0.26);
+    }
     .file-thumb {
-      width: 44px;
-      height: 44px;
-      border-radius: 5px;
+      width: 72px;
+      height: 72px;
+      border-radius: 10px;
       flex-shrink: 0;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.06);
@@ -495,26 +898,127 @@
       align-items: center;
       justify-content: center;
     }
+    .file-thumb {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
     .file-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
-    .file-icon { width: 22px; height: 22px; border-radius: 5px; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.06); background: linear-gradient(180deg, rgba(88, 166, 255, 0.2), rgba(88, 166, 255, 0.08)), rgba(255, 255, 255, 0.03); display: inline-flex; align-items: center; justify-content: center; color: #dcebff; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
-    .file-sub { margin-top: 2px; color: var(--soft); font-size: 0.7rem; font-weight: 500; }
-    .file-actions { justify-content: flex-end; }
-    .file-action { height: 28px; padding: 0 10px; font-size: 0.72rem; font-weight: 650; }
+    .file-icon { width: 34px; height: 34px; border-radius: 8px; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.06); background: linear-gradient(180deg, rgba(88, 166, 255, 0.2), rgba(88, 166, 255, 0.08)), rgba(255, 255, 255, 0.03); display: inline-flex; align-items: center; justify-content: center; color: #dcebff; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+    .file-copy {
+      min-width: 0;
+      display: grid;
+      gap: 10px;
+      flex: 1 1 auto;
+    }
+    .file-title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+    .file-title-stack {
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+    .file-title {
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+    .file-pill {
+      flex-shrink: 0;
+      align-self: flex-start;
+    }
+    .file-sub {
+      margin-top: 0;
+      color: var(--soft);
+      font-size: 0.74rem;
+      font-weight: 500;
+      line-height: 1.35;
+    }
+    .file-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .file-meta-chip {
+      min-width: 0;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 7px 9px;
+      display: grid;
+      gap: 2px;
+    }
+    .file-meta-chip span {
+      color: var(--soft);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+    .file-meta-chip strong {
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 650;
+      overflow-wrap: anywhere;
+    }
+    .file-actions {
+      justify-content: flex-end;
+      align-self: stretch;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      min-width: 92px;
+    }
+    .file-action {
+      min-height: 34px;
+      padding: 0 12px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      width: 100%;
+      justify-content: center;
+    }
+    .file-side-panel {
+      min-width: 0;
+      display: grid;
+      gap: 12px;
+      align-content: start;
+      position: sticky;
+      top: 80px;
+    }
+    .files-mini-summary {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+    .files-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
     .file-info-panel {
       border: 1px solid var(--line);
-      border-radius: 5px;
-      background: rgba(255, 255, 255, 0.02);
-      padding: 10px 12px;
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.022), rgba(255, 255, 255, 0.012)),
+        rgba(255, 255, 255, 0.02);
+      padding: 12px;
       display: grid;
-      gap: 6px;
+      gap: 8px;
     }
     .file-info-panel strong {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text);
     }
     .file-info-row {
@@ -530,7 +1034,15 @@
       text-align: right;
       overflow-wrap: anywhere;
     }
-    .empty-state { padding: 28px 20px; color: var(--muted); text-align: center; font-size: 0.78rem; }
+    .empty-state {
+      padding: 32px 22px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.78rem;
+      border: 1px dashed rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.015);
+    }
     .footer-strip { color: var(--muted); font-size: 0.72rem; }
 
     /* =========================================
@@ -623,105 +1135,147 @@
       .card-body { padding: 10px 12px 12px; }
       .temp-quick-actions .btn, .control-buttons .btn { flex: 1 1 calc(50% - 6px); }
       .control-buttons .btn:last-child { flex-basis: 100%; }
+      .job-primary-actions { grid-template-columns: 1fr; }
+      .tuning-grid { grid-template-columns: 1fr; }
       .setting-row { gap: 8px; flex-direction: column; align-items: flex-start; }
       .setting-select, .setting-control { width: 100%; }
-      .upload-row input[type="file"] { max-width: 100%; width: 100%; }
+      .upload-shell,
+      .upload-meta {
+        grid-template-columns: 1fr;
+      }
+      .upload-row {
+        flex-wrap: wrap;
+      }
+      .upload-actions {
+        flex-wrap: wrap;
+      }
+      .files-browser-shell {
+        grid-template-columns: 1fr;
+      }
+      .file-side-panel {
+        position: static;
+      }
+      .current-job-layout { grid-template-columns: 1fr; gap: 12px; }
+      .job-thumbnail-container { width: 100%; height: 80px; }
+      .job-details-grid { grid-template-columns: 1fr; gap: 8px; }
+      #view-settings .files-layout {
+        gap: 12px;
+      }
+      #view-settings .card-head {
+        padding: 12px 14px 10px;
+      }
+      #view-settings .card-body {
+        padding: 12px 12px 108px;
+      }
+      .settings-panel-body {
+        padding: 10px 12px 14px;
+      }
+      .settings-form-card,
+      .printer-card {
+        padding: 14px;
+        gap: 12px;
+      }
+      .settings-panel-head {
+        padding: 14px 14px 12px;
+      }
+      .settings-panel-head h3 {
+        font-size: 0.96rem;
+      }
+      .settings-panel-head p,
+      .settings-form-head span {
+        line-height: 1.45;
+      }
+      .settings-general-grid {
+        gap: 2px;
+      }
+      .setting-row {
+        padding: 14px 0;
+      }
+      .settings-field-grid {
+        gap: 10px;
+      }
+      .settings-field-grid .setting-control,
+      #view-settings .setting-select {
+        min-height: 40px;
+        font-size: 0.84rem;
+      }
+      .settings-action-row,
+      .printer-card-actions {
+        align-items: stretch;
+      }
+      .settings-action-row .btn,
+      .printer-card-actions .btn {
+        width: 100%;
+      }
+      .settings-action-row .action-status,
+      .printer-card-actions .action-status {
+        flex-basis: 100%;
+      }
+      .printer-card-head {
+        align-items: flex-start;
+      }
+      .printer-card-badge {
+        margin-top: 2px;
+      }
+      .printer-meta {
+        padding: 9px 10px;
+      }
+      .printer-card-actions {
+        gap: 12px;
+      }
       .footer-strip { flex-direction: column; align-items: flex-start; gap: 4px; }
       .more-grid { grid-template-columns: 1fr; }
       #view-files .files-toolbar,
-      #view-files .upload-row,
-      #view-files #upload-file-status,
-      #view-files #file-info-panel,
+      #view-files .upload-shell,
       #view-files .footer-strip {
         display: none !important;
       }
 
-      .table-wrap {
-        overflow: visible;
-        border: 0;
-        background: transparent;
+      .files-list {
+        gap: 8px;
       }
-      .table-wrap table,
-      .table-wrap tbody,
-      .table-wrap tr,
-      .table-wrap td {
-        display: block;
-        width: 100%;
-      }
-      .table-wrap table { min-width: 0; }
-      .table-wrap thead { display: none; }
-      .table-wrap tbody {
-        display: grid;
+      .file-card {
+        grid-template-columns: 58px minmax(0, 1fr);
         gap: 10px;
-      }
-      .table-wrap tbody tr {
-        border: 1px solid var(--line);
-        border-radius: 6px;
-        background: linear-gradient(180deg, rgba(27, 30, 35, 0.98), rgba(22, 25, 29, 0.98));
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.015);
-        padding: 8px 10px;
-      }
-      .table-wrap tbody td {
-        border: 0;
-        white-space: normal;
-        padding: 6px 0;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-      }
-      .table-wrap tbody td::before {
-        content: attr(data-label);
-        color: var(--soft);
-        font-size: 0.66rem;
-        text-transform: uppercase;
-        letter-spacing: 0.07em;
-        font-weight: 700;
-        flex-shrink: 0;
-      }
-      .table-wrap tbody td.file-name-cell {
-        padding-top: 2px;
-      }
-      .table-wrap tbody td.empty-state {
-        display: block;
-        text-align: center;
-        padding: 28px 12px;
-      }
-      .table-wrap tbody td.empty-state::before {
-        content: "[ ]";
-        display: block;
-        font-size: 1.8rem;
-        margin-bottom: 10px;
-        opacity: 0.6;
-      }
-      .table-wrap tbody td.file-name-cell::before {
-        display: none;
-      }
-      .table-wrap tbody td.actions-cell {
-        padding-top: 8px;
-      }
-      .table-wrap tbody td.actions-cell::before {
-        display: none;
+        padding: 10px;
       }
       .file-name-wrap {
         width: 100%;
         align-items: flex-start;
+        display: contents;
+      }
+      .file-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .file-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .file-thumb {
-        width: 38px;
-        height: 38px;
+        width: 58px;
+        height: 58px;
       }
       .file-actions {
         width: 100%;
         justify-content: flex-start;
+        flex-direction: row;
+        flex-wrap: wrap;
         gap: 6px;
+        min-width: 0;
+        grid-column: 1 / -1;
       }
       .file-action {
         min-height: 34px;
         padding: 0 10px;
+        width: auto;
+        min-width: calc(33.333% - 4px);
       }
       .nav-item, .toolbar-button, .filter-chip, .action-button, .file-action, .btn {
         min-height: 38px;
+      }
+      #view-settings .settings-stack:last-child {
+        padding-bottom: 108px;
       }
     }
   </style>
@@ -738,7 +1292,6 @@
       <div class="side-group">
         <div class="side-label">System</div>
         <button class="nav-item" type="button" data-view="devices"><span class="nav-icon"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M8 2.5 13 5v6L8 13.5 3 11V5z" stroke="currentColor" stroke-width="1.2"/></svg></span><span class="nav-text">Devices</span></button>
-        <button class="nav-item" type="button" data-view="activity"><span class="nav-icon"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 3.5h8M4 8h8M4 12.5h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="nav-text">Activity</span></button>
         <button class="nav-item" type="button" data-view="settings"><span class="nav-icon"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true"><path d="M8 1.8v2.1M8 12.1v2.1M1.8 8h2.1M12.1 8h2.1M3.4 3.4l1.5 1.5M11.1 11.1l1.5 1.5M3.4 12.6l1.5-1.5M11.1 4.9l1.5-1.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></span><span class="nav-text">Settings</span></button>
       </div>
       <div class="sidebar-spacer"></div>
@@ -771,22 +1324,103 @@
                 <div class="card-head"><div><h2 class="card-title">Printer Status</h2><div class="card-subtitle">Primary machine telemetry and active state.</div></div><div class="status-badge ready" id="online-pill">Online</div></div>
                 <div class="card-body"><h3 class="hero-title" id="machine-name">Flashforge</h3><div class="hero-stack"><div class="meta-row"><span>Model</span><strong id="model-name">-</strong></div><div class="meta-row"><span>Firmware</span><strong id="machine-firmware">-</strong></div><div class="meta-row"><span>Current File</span><strong id="job-file">Idle</strong></div></div></div>
               </section>
-              <section class="card">
-                <div class="card-head"><div><h2 class="card-title">Progress</h2><div class="card-subtitle">Current layer and transfer completion.</div></div></div>
-                <div class="card-body progress-stack"><div class="progress-head"><span>Layer Progress</span><strong id="layer-text">0 / 0</strong></div><div class="meter"><div class="meter-fill" id="layer-bar"></div></div><div class="progress-head"><span>Byte Progress</span><strong id="byte-text">0 / 0</strong></div><div class="meter"><div class="meter-fill" id="byte-bar"></div></div><div class="mini-grid"><div class="mini-tile"><span>Machine State</span><strong id="machine-status">-</strong></div><div class="mini-tile"><span>Move Mode</span><strong id="move-mode">-</strong></div></div></div>
+              <section class="card" id="dashboard-job-card">
+                <div class="card-head"><div><h2 class="card-title">Current Job</h2><div class="card-subtitle">Active print status and progress monitoring.</div></div></div>
+                <div class="card-body">
+                  <div class="current-job-layout">
+                    <div class="job-info-section">
+                      <div class="job-status-header">
+                        <div class="job-file-name" id="job-file-name">No active print</div>
+                        <div class="job-status-badge" id="job-status-badge">Idle</div>
+                      </div>
+                      <div class="job-progress-section">
+                        <div class="progress-display">
+                          <div class="progress-label">
+                            <span>Print Progress</span>
+                            <strong id="job-percentage">0%</strong>
+                          </div>
+                          <div class="progress-bar-container">
+                            <div class="progress-bar-bg">
+                              <div class="progress-bar-fill" id="job-progress-bar" style="width: 0%"></div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="job-details-grid">
+                          <div class="job-detail-item">
+                            <span class="detail-label">Layer</span>
+                            <span class="detail-value" id="job-layer-detail">0 / 0</span>
+                          </div>
+                          <div class="job-detail-item">
+                            <span class="detail-label">Time Elapsed</span>
+                            <span class="detail-value" id="job-time-elapsed">0:00:00</span>
+                          </div>
+                          <div class="job-detail-item">
+                            <span class="detail-label">Est. Remaining</span>
+                            <span class="detail-value" id="job-time-remaining">--:--:--</span>
+                          </div>
+                          <div class="job-detail-item">
+                            <span class="detail-label">Nozzle</span>
+                            <span class="detail-value" id="job-nozzle-temp">--°C</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="job-primary-actions">
+                        <button class="btn cool-btn secondary" id="pause-job-button" type="button">Pause</button>
+                        <button class="btn cool-btn" id="resume-job-button" type="button">Resume</button>
+                        <button class="btn cool-btn danger" id="stop-job-button" type="button">Cancel</button>
+                      </div>
+                      <div class="action-status" id="job-action-status"></div>
+                    </div>
+                    <div class="job-thumbnail-section">
+                      <div class="job-thumbnail-container" id="job-thumbnail-container">
+                        <div class="job-thumbnail-placeholder">
+                          <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                            <circle cx="9" cy="9" r="2"/>
+                            <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                          </svg>
+                          <span>No preview available</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </section>
               <!-- =========================
                    🔴 CONTROL BUTTONS
                    ========================= -->
               <section class="card">
-                <div class="card-head"><div><h2 class="card-title">Controls</h2><div class="card-subtitle">Direct job actions for the active print.</div></div></div>
+                <div class="card-head"><div><h2 class="card-title">Quick Controls</h2><div class="card-subtitle">Machine controls and accessory toggles.</div></div></div>
                 <div class="card-body control-stack">
                   <div class="control-buttons">
-                    <button class="btn btn-primary action-button primary" id="resume-job-button" type="button">▶ Resume</button>
-                    <button class="btn btn-secondary action-button" id="pause-job-button" type="button">⏸ Pause</button>
-                    <button class="btn btn-danger action-button danger" id="stop-job-button" type="button">⛔ Stop</button>
+                    <button class="btn btn-secondary action-button" id="home-axes-button" type="button">Home Axes</button>
+                    <button class="btn btn-secondary action-button" id="led-on-button" type="button">LED On</button>
+                    <button class="btn btn-secondary action-button" id="led-off-button" type="button">LED Off</button>
                   </div>
-                  <div class="action-status" id="job-action-status"></div>
+                  <div class="control-buttons">
+                    <button class="btn btn-secondary action-button" id="runout-on-button" type="button">Runout On</button>
+                    <button class="btn btn-secondary action-button" id="runout-off-button" type="button">Runout Off</button>
+                  </div>
+                </div>
+              </section>
+              <section class="card">
+                <div class="card-head"><div><h2 class="card-title">Tuning</h2><div class="card-subtitle">Live print speed, offset, and fan tuning.</div></div></div>
+                <div class="card-body control-stack">
+                  <div class="tuning-grid">
+                    <label class="tuning-field">Speed %
+                      <input id="tune-speed-input" type="number" min="10" max="300" step="1" value="100">
+                    </label>
+                    <label class="tuning-field">Z Offset
+                      <input id="tune-zoffset-input" type="number" min="-2" max="2" step="0.01" value="0">
+                    </label>
+                    <label class="tuning-field">Chamber Fan %
+                      <input id="tune-chamber-input" type="number" min="0" max="100" step="1" value="0">
+                    </label>
+                    <label class="tuning-field">Cooling Fan %
+                      <input id="tune-cooling-input" type="number" min="0" max="100" step="1" value="0">
+                    </label>
+                  </div>
+                  <button class="btn cool-btn" id="apply-tuning-button" type="button">Apply Tuning</button>
                 </div>
               </section>
             </div>
@@ -794,11 +1428,11 @@
             <div class="column">
               <section class="card" id="dashboard-temperature-card"><div class="card-head"><div><h2 class="card-title">Temperature</h2><div class="card-subtitle">Nozzle and bed setpoint tracking.</div></div></div><div class="card-body"><div class="temperature-grid" id="temperatures-grid"><div class="temp-ring"><button class="ring ring-button" type="button" style="--pct:0"><span><strong>0 C</strong><small>T0</small></span></button></div><div class="temp-ring"><button class="ring ring-button" type="button" style="--pct:0"><span><strong>0 C</strong><small>Bed</small></span></button></div></div><div style="height: 8px"></div><div class="temp-quick-actions"><button class="btn btn-secondary" id="temp-off-nozzle" type="button">Nozzle Off</button><button class="btn btn-secondary" id="temp-off-bed" type="button">Bed Off</button><button class="btn btn-danger" id="temp-off-all" type="button">All Off</button></div><div style="height: 8px"></div><div class="action-status" id="temp-action-status">Click Nozzle or Bed to change target temperature.</div></div></section>
               <section class="card" id="dashboard-system-card"><div class="card-head"><div><h2 class="card-title">System Info</h2><div class="card-subtitle">Compact host-style metrics and network activity.</div></div></div><div class="card-body metric-stack"><div class="metric-head"><span>CPU</span><strong id="cpu-text">0%</strong></div><div class="meter"><div class="meter-fill" id="cpu-bar"></div></div><div class="metric-head"><span>RAM</span><strong id="ram-text">0%</strong></div><div class="meter"><div class="meter-fill" id="ram-bar"></div></div><div class="metric-head"><span>Network</span><strong id="network-state">Connected</strong></div><div class="network-chart"><svg viewBox="0 0 280 92" preserveAspectRatio="none" aria-hidden="true"><path class="area" id="network-area" d="M0,92 L0,70 L40,72 L80,62 L120,66 L160,44 L200,54 L240,40 L280,48 L280,92 Z"></path><path class="line" id="network-line" d="M0,70 L40,72 L80,62 L120,66 L160,44 L200,54 L240,40 L280,48"></path></svg></div><div class="mini-grid"><div class="mini-tile"><span>MAC Address</span><strong id="mac-address">-</strong></div><div class="mini-tile"><span>Tool Count</span><strong id="tool-count">-</strong></div></div></div></section>
-              <section class="card" id="dashboard-coordinates-card"><div class="card-head"><div><h2 class="card-title">Coordinates</h2><div class="card-subtitle">Reported print head position.</div></div></div><div class="card-body mini-grid"><div class="mini-tile"><span>X</span><strong id="pos-x">-</strong></div><div class="mini-tile"><span>Y</span><strong id="pos-y">-</strong></div><div class="mini-tile"><span>Z</span><strong id="pos-z">-</strong></div><div class="mini-tile"><span>Printer</span><strong id="hero-printer">main</strong></div></div></section>
+              
             </div>
             <div class="column">
               <section class="card" id="dashboard-camera-card"><div class="card-head"><div><h2 class="card-title">Camera Feed</h2><div class="card-subtitle">Live printer view in a compact monitoring frame.</div></div><label class="camera-toggle"><input id="camera-toggle" type="checkbox" checked><span id="camera-toggle-label">Camera On</span></label></div><div class="card-body camera-shell"><div class="camera-frame"><img id="camera-image" alt="Printer camera feed"><div class="camera-fallback" id="camera-fallback">Waiting for camera stream.</div></div><div class="camera-strip"><span id="hero-connection">Checking connection</span><span id="hero-file">Idle</span></div></div></section>
-              <section class="card" id="dashboard-session-card"><div class="card-head"><div><h2 class="card-title">Session Summary</h2><div class="card-subtitle">Small dense rows, closer to desktop dashboards than web cards.</div></div></div><div class="card-body info-list"><div class="info-row"><span>Current Job</span><span id="job-status">-</span></div><div class="info-row"><span>Nozzle</span><span id="job-temp-t0">-</span></div><div class="info-row"><span>Bed</span><span id="job-temp-b">-</span></div><div class="info-row"><span>Layers</span><span id="job-layer">-</span></div><div class="info-row"><span>Bytes</span><span id="job-byte">-</span></div></div></section>
+              
             </div>
           </div>
         </section>
@@ -821,21 +1455,50 @@
                   <div class="files-toolbar-right"><button class="btn btn-secondary toolbar-button" id="refresh-files-button" type="button">Refresh</button></div>
                 </div>
                 <div style="height: 12px"></div>
-                <div class="upload-row"><input id="upload-file-input" type="file" accept=".3mf,.gcode,.gx,.g"><label><input id="upload-print-now" type="checkbox"><span>Print after upload</span></label><button class="btn btn-primary toolbar-button primary" id="upload-file-button" type="button">Upload</button></div>
-                <div style="height: 10px"></div>
-                <div class="action-status" id="upload-file-status"></div>
-                <div style="height: 10px"></div>
-                <div class="file-info-panel hidden" id="file-info-panel">
-                  <strong id="file-info-title">File Info</strong>
-                  <div class="file-info-row"><span>Status</span><span id="file-info-status">-</span></div>
-                  <div class="file-info-row"><span>Path</span><span id="file-info-path">-</span></div>
-                  <div class="file-info-row"><span>Time</span><span id="file-info-time">-</span></div>
-                  <div class="file-info-row"><span>Size</span><span id="file-info-size">-</span></div>
+                <div class="upload-shell">
+                  <div class="upload-row">
+                    <label class="upload-picker" for="upload-file-input">
+                      <input id="upload-file-input" type="file" accept=".3mf,.gcode,.gx,.g">
+                      <span class="upload-picker-button">Choose File</span>
+                      <span class="upload-picker-copy">
+                        <span class="upload-picker-name" id="upload-file-name">No file selected</span>
+                        <span class="upload-picker-meta" id="upload-file-meta">3MF, GCODE, GX, and G files are supported.</span>
+                      </span>
+                    </label>
+                  </div>
+                  <div class="upload-actions">
+                    <label class="upload-option"><input id="upload-print-now" type="checkbox"><span>Print after upload</span></label>
+                    <button class="btn btn-primary toolbar-button primary" id="upload-file-button" type="button">Upload</button>
+                  </div>
+                  <div class="upload-meta">
+                    <div class="action-status" id="upload-file-status"></div>
+                  </div>
                 </div>
                 <div style="height: 14px"></div>
-                <div class="table-wrap"><table><thead><tr><th>Name</th><th>Status</th><th>Time</th><th>Size</th><th>Actions</th></tr></thead><tbody id="file-table-body"><tr><td colspan="5" class="empty-state">Loading printer files...</td></tr></tbody></table></div>
-                <div style="height: 12px"></div>
-                <div class="footer-strip"><span id="file-footer-left">Printer storage unavailable</span><span id="file-footer-right">No selection</span></div>
+                <div class="files-browser-shell">
+                  <div class="files-list-panel">
+                    <div class="files-list" id="file-card-list"><div class="empty-state">Loading printer files...</div></div>
+                    <div class="footer-strip"><span id="file-footer-left">Printer storage unavailable</span><span id="file-footer-right">No selection</span></div>
+                  </div>
+                  <aside class="file-side-panel">
+                    <div class="files-mini-summary">
+                      <strong style="font-size:0.82rem; color:var(--text);">Queue Snapshot</strong>
+                      <div class="files-mini-grid">
+                        <div class="mini-tile"><span>Total</span><strong id="file-summary-total">0</strong></div>
+                        <div class="mini-tile"><span>Active</span><strong id="file-summary-active">0</strong></div>
+                        <div class="mini-tile"><span>Ready</span><strong id="file-summary-ready">0</strong></div>
+                        <div class="mini-tile"><span>Filter</span><strong id="file-summary-filter">All</strong></div>
+                      </div>
+                    </div>
+                    <div class="file-info-panel hidden" id="file-info-panel">
+                      <strong id="file-info-title">File Info</strong>
+                      <div class="file-info-row"><span>Status</span><span id="file-info-status">-</span></div>
+                      <div class="file-info-row"><span>Path</span><span id="file-info-path">-</span></div>
+                      <div class="file-info-row"><span>Time</span><span id="file-info-time">-</span></div>
+                      <div class="file-info-row"><span>Size</span><span id="file-info-size">-</span></div>
+                    </div>
+                  </aside>
+                </div>
               </div>
             </section>
           </div>
@@ -870,22 +1533,6 @@
           </div>
         </section>
 
-        <section id="view-activity" class="hidden">
-          <div class="files-layout">
-            <section class="card">
-              <div class="card-head"><div><h2 class="card-title">Activity</h2><div class="card-subtitle">Recent UI actions, sync state, and current transfer status.</div></div></div>
-              <div class="card-body info-list">
-                <div class="info-row"><span>Refresh State</span><span id="activity-refresh-state">-</span></div>
-                <div class="info-row"><span>Last Updated</span><span id="activity-last-updated">-</span></div>
-                <div class="info-row"><span>Latest File Action</span><span id="activity-file-action">-</span></div>
-                <div class="info-row"><span>Current File</span><span id="activity-current-file">-</span></div>
-                <div class="info-row"><span>Layer Progress</span><span id="activity-layer">-</span></div>
-                <div class="info-row"><span>Byte Progress</span><span id="activity-byte">-</span></div>
-              </div>
-            </section>
-          </div>
-        </section>
-
         <section id="view-more" class="hidden">
           <div class="files-layout">
             <section class="card">
@@ -893,7 +1540,6 @@
               <div class="card-body">
                 <div class="more-grid">
                   <button class="btn btn-secondary more-link" id="more-open-devices" type="button">Devices</button>
-                  <button class="btn btn-secondary more-link" id="more-open-activity" type="button">Activity</button>
                   <button class="btn btn-secondary more-link" id="more-open-settings" type="button">Settings</button>
                 </div>
               </div>
@@ -905,60 +1551,84 @@
           <div class="files-layout">
             <section class="card">
               <div class="card-head"><div><h2 class="card-title">Settings</h2><div class="card-subtitle">UI behavior and local workspace preferences.</div></div></div>
-              <div class="card-body info-list">
-                <div class="setting-row">
-                  <div class="setting-copy">
-                    <div class="setting-title">Auto Refresh</div>
-                    <div class="setting-subtitle">Keep the dashboard polling printer data automatically.</div>
+              <div class="card-body">
+                <div class="settings-shell">
+                  <div class="settings-stack">
+                    <section class="settings-panel">
+                      <div class="settings-panel-head">
+                        <h3>General</h3>
+                        <p>Local UI preferences for refresh behavior, camera defaults, and active printer selection.</p>
+                      </div>
+                      <div class="settings-panel-body settings-general-grid">
+                        <div class="setting-row">
+                          <div class="setting-copy">
+                            <div class="setting-title">Auto Refresh</div>
+                            <div class="setting-subtitle">Keep the dashboard polling printer data automatically.</div>
+                          </div>
+                          <label class="camera-toggle"><input id="settings-auto-refresh" type="checkbox" checked><span id="settings-auto-refresh-label">On</span></label>
+                        </div>
+                        <div class="setting-row">
+                          <div class="setting-copy">
+                            <div class="setting-title">Refresh Interval</div>
+                            <div class="setting-subtitle">How often the UI requests new printer data.</div>
+                          </div>
+                          <select class="setting-select" id="settings-refresh-interval">
+                            <option value="3000">3 sec</option>
+                            <option value="5000" selected>5 sec</option>
+                            <option value="10000">10 sec</option>
+                            <option value="15000">15 sec</option>
+                          </select>
+                        </div>
+                        <div class="setting-row">
+                          <div class="setting-copy">
+                            <div class="setting-title">Camera Default</div>
+                            <div class="setting-subtitle">Remember whether the camera should start enabled.</div>
+                          </div>
+                          <label class="camera-toggle"><input id="settings-camera-default" type="checkbox" checked><span id="settings-camera-default-label">On</span></label>
+                        </div>
+                        <div class="setting-row">
+                          <div class="setting-copy">
+                            <div class="setting-title">Primary Printer</div>
+                            <div class="setting-subtitle">Choose which configured printer this session controls.</div>
+                          </div>
+                          <select class="setting-select" id="settings-printer-id"></select>
+                        </div>
+                      </div>
+                    </section>
                   </div>
-                  <label class="camera-toggle"><input id="settings-auto-refresh" type="checkbox" checked><span id="settings-auto-refresh-label">On</span></label>
-                </div>
-                <div class="setting-row">
-                  <div class="setting-copy">
-                    <div class="setting-title">Refresh Interval</div>
-                    <div class="setting-subtitle">How often the UI requests new printer data.</div>
+                  <div class="settings-stack">
+                    <section class="settings-panel">
+                      <div class="settings-panel-head">
+                        <h3>Printer Management</h3>
+                        <p>Add, switch, and remove printer connections saved to <code>config.json</code>.</p>
+                      </div>
+                      <div class="settings-panel-body settings-manage-grid">
+                        <div class="settings-form-card">
+                          <div class="settings-form-head">
+                            <strong>Add Printer</strong>
+                            <span>Fill in the connection details exactly as reported by the printer.</span>
+                          </div>
+                          <div class="settings-field-grid">
+                            <input class="setting-control" id="add-printer-id" type="text" placeholder="printer id (example: main2)">
+                            <input class="setting-control" id="add-printer-ip" type="text" placeholder="printer ip (example: 192.168.1.28)">
+                            <input class="setting-control" id="add-printer-serial" type="text" placeholder="serial number (SN...)">
+                            <input class="setting-control" id="add-printer-checkcode" type="text" placeholder="check code">
+                          </div>
+                          <div class="settings-action-row">
+                            <div class="action-status" id="add-printer-status"></div>
+                            <button class="btn btn-primary" id="add-printer-button" type="button">Add Printer</button>
+                          </div>
+                        </div>
+                        <div class="settings-form-card">
+                          <div class="settings-form-head">
+                            <strong>Configured Printers</strong>
+                            <span>Review saved printers and remove old ones without editing files by hand.</span>
+                          </div>
+                          <div class="printer-cards" id="configured-printers-list"></div>
+                        </div>
+                      </div>
+                    </section>
                   </div>
-                  <select class="setting-select" id="settings-refresh-interval">
-                    <option value="3000">3 sec</option>
-                    <option value="5000" selected>5 sec</option>
-                    <option value="10000">10 sec</option>
-                    <option value="15000">15 sec</option>
-                  </select>
-                </div>
-                <div class="setting-row">
-                  <div class="setting-copy">
-                    <div class="setting-title">Camera Default</div>
-                    <div class="setting-subtitle">Remember whether the camera should start enabled.</div>
-                  </div>
-                  <label class="camera-toggle"><input id="settings-camera-default" type="checkbox" checked><span id="settings-camera-default-label">On</span></label>
-                </div>
-                <div class="setting-row">
-                  <div class="setting-copy">
-                    <div class="setting-title">Primary Printer</div>
-                    <div class="setting-subtitle">Choose which configured printer this session controls.</div>
-                  </div>
-                  <select class="setting-select" id="settings-printer-id"></select>
-                </div>
-                <div class="setting-row">
-                  <div class="setting-copy">
-                    <div class="setting-title">Add Printer</div>
-                    <div class="setting-subtitle">Printers are now managed in-app and saved to config.json.</div>
-                  </div>
-                  <div style="display:grid; gap:8px; width:min(520px,100%);">
-                    <input class="setting-control" id="add-printer-id" type="text" placeholder="printer id (example: main2)">
-                    <input class="setting-control" id="add-printer-ip" type="text" placeholder="printer ip (example: 192.168.1.28)">
-                    <input class="setting-control" id="add-printer-serial" type="text" placeholder="serial number (SN...)">
-                    <input class="setting-control" id="add-printer-checkcode" type="text" placeholder="check code">
-                    <button class="btn btn-primary" id="add-printer-button" type="button">Add Printer</button>
-                    <div class="action-status" id="add-printer-status"></div>
-                  </div>
-                </div>
-                <div class="setting-row">
-                  <div class="setting-copy">
-                    <div class="setting-title">Configured Printers</div>
-                    <div class="setting-subtitle">Delete printers directly from the app.</div>
-                  </div>
-                  <div id="configured-printers-list" style="display:grid; gap:8px; width:min(520px,100%);"></div>
                 </div>
               </div>
             </section>
@@ -1024,10 +1694,7 @@
     let currentFilter = "all";
     let lastFileAction = "No selection";
     let refreshTimer = null;
-
-    if (!sessionToken) {
-      location.replace("/login");
-    }
+    let selectedFileName = "";
 
     window.fetch = async (input, init = {}) => {
       const requestUrl = typeof input === "string" ? input : (input?.url || "");
@@ -1039,7 +1706,6 @@
       if (response.status === 401 && requestUrl.startsWith("/api/")) {
         localStorage.removeItem("ff_session_token");
         sessionToken = "";
-        location.replace("/login");
       }
       return response;
     };
@@ -1064,25 +1730,22 @@
     }
 
     async function ensureAuthSession() {
-      if (!sessionToken) {
-        location.replace("/login");
-        return false;
-      }
       try {
-        const res = await fetch("/api/auth/status");
+        const res = await nativeFetch("/api/auth/status", {
+          headers: sessionToken ? { "x-session-token": sessionToken } : {},
+        });
         if (!res.ok) {
           throw new Error(`status ${res.status}`);
         }
         const body = await res.json();
-        if (!body.authenticated) {
+        if (body.loginRequired && !body.authenticated) {
           throw new Error("not authenticated");
         }
         return true;
       } catch (_) {
         localStorage.removeItem("ff_session_token");
         sessionToken = "";
-        location.replace("/login");
-        return false;
+        return true;
       }
     }
 
@@ -1104,8 +1767,28 @@
       const list = document.getElementById("configured-printers-list");
       if (list) {
         list.innerHTML = printers.length
-          ? printers.map(printer => `<div class="mini-tile"><span>${escapeHtml(printer.id)}</span><strong>${escapeHtml(printer.ip || "-")}</strong><button class="btn btn-danger" type="button" data-remove-printer="${escapeHtml(printer.id)}">Delete</button></div>`).join("")
-          : `<div class="mini-tile"><span>No printers</span><strong>Add one above.</strong></div>`;
+          ? printers.map(printer => {
+            const isActive = printer.id === printerId;
+            return `<article class="printer-card">
+              <div class="printer-card-head">
+                <div class="printer-card-title">
+                  <strong>${escapeHtml(printer.id)}</strong>
+                  <span>${escapeHtml(printer.ip || "-")}</span>
+                </div>
+                <span class="printer-card-badge">${isActive ? "Active" : "Saved"}</span>
+              </div>
+              <div class="printer-card-grid">
+                <div class="printer-meta"><span>IP</span><strong>${escapeHtml(printer.ip || "-")}</strong></div>
+                <div class="printer-meta"><span>Serial</span><strong>${escapeHtml(printer.serialNumber || "-")}</strong></div>
+                <div class="printer-meta" style="grid-column: 1 / -1;"><span>Check Code</span><strong>${escapeHtml(printer.checkCode || "-")}</strong></div>
+              </div>
+              <div class="printer-card-actions">
+                <div class="action-status">${isActive ? "Currently selected for this session." : "Stored and ready to use."}</div>
+                <button class="btn btn-danger" type="button" data-remove-printer="${escapeHtml(printer.id)}">Delete</button>
+              </div>
+            </article>`;
+          }).join("")
+          : `<div class="printer-card"><div class="printer-card-title"><strong>No printers saved</strong><span>Add a printer above to start managing it here.</span></div></div>`;
       }
       document.querySelectorAll("[data-remove-printer]").forEach(button => {
         button.addEventListener("click", async () => {
@@ -1188,7 +1871,7 @@
       .replaceAll("'", "&#39;");
 
     function setRefreshState(message, mode = "idle") {
-      textMany(["refresh-state", "sidebar-refresh", "activity-refresh-state"], message);
+      textMany(["refresh-state", "sidebar-refresh"], message);
       const dot = document.querySelector("#refresh-chip .dot");
       if (!dot) return;
       dot.style.background = mode === "error" ? "var(--bad)" : "var(--accent)";
@@ -1206,7 +1889,7 @@
     function updateLastUpdatedLabel() {
       const label = formatAge(lastUpdatedAt);
       text("last-updated", label);
-      text("activity-last-updated", label);
+
     }
 
     function inferSystemMetric(seed, bias) {
@@ -1428,6 +2111,43 @@
       });
     }
 
+    function renderCurrentJobThumbnail(currentFile) {
+      const thumbnailContainer = document.getElementById("job-thumbnail-container");
+      if (!thumbnailContainer) return;
+      const displayName = (currentFile || "").split("/").pop();
+      if (!displayName || displayName === "Idle") {
+        thumbnailContainer.innerHTML = `
+          <div class="job-thumbnail-placeholder">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+            </svg>
+            <span>No preview available</span>
+          </div>
+        `;
+        return;
+      }
+
+      const thumbUrl = `/api/printers/${printerId}/file-thumbnail?file_name=${encodeURIComponent(displayName)}&session_token=${encodeURIComponent(sessionToken || "")}`;
+      thumbnailContainer.innerHTML = `<img class="job-thumbnail-img" src="${thumbUrl}" alt="${escapeHtml(displayName)} thumbnail">`;
+      const img = thumbnailContainer.querySelector("img");
+      if (img) {
+        img.addEventListener("error", () => {
+          thumbnailContainer.innerHTML = `
+            <div class="job-thumbnail-placeholder">
+              <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="9" cy="9" r="2"/>
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+              </svg>
+              <span>Thumbnail unavailable</span>
+            </div>
+          `;
+        }, { once: true });
+      }
+    }
+
     function getFileStatus(file) {
       return file.is_active ? { label: "In Progress", className: "progress" } : { label: "Ready", className: "ready" };
     }
@@ -1470,6 +2190,18 @@
       panel.classList.remove("hidden");
     }
 
+    function updateUploadSelection() {
+      const input = document.getElementById("upload-file-input");
+      const file = input?.files?.[0] || null;
+      text("upload-file-name", file ? file.name : "No file selected");
+      text(
+        "upload-file-meta",
+        file
+          ? `${(file.size / (1024 * 1024)).toFixed(2)} MB selected`
+          : "3MF, GCODE, GX, and G files are supported."
+      );
+    }
+
     function filteredFiles() {
       const query = document.getElementById("file-search")?.value?.trim().toLowerCase() || "";
       return allFiles.filter(file => {
@@ -1481,14 +2213,20 @@
     }
 
     function renderFiles() {
-      const body = document.getElementById("file-table-body");
+      const body = document.getElementById("file-card-list");
       const rows = filteredFiles();
       const hasActiveJob = allFiles.some(file => file.is_active);
+      const activeCount = allFiles.filter(file => file.is_active).length;
+      const readyCount = Math.max(0, allFiles.length - activeCount);
       text("files-count-badge", `${rows.length} Files`);
+      text("file-summary-total", String(allFiles.length));
+      text("file-summary-active", String(activeCount));
+      text("file-summary-ready", String(readyCount));
+      text("file-summary-filter", currentFilter === "all" ? "All" : currentFilter === "active" ? "Live" : "Ready");
       text("file-footer-left", allFiles.length ? `${allFiles.length} items synced from printer storage` : "Printer storage unavailable");
       text("file-footer-right", lastFileAction);
       if (!rows.length) {
-        body.innerHTML = `<tr><td colspan="5" class="empty-state">${allFiles.length ? "No files match the current search or filter." : "This printer is not returning a browsable file list right now."}</td></tr>`;
+        body.innerHTML = `<div class="empty-state">${allFiles.length ? "No files match the current search or filter." : "This printer is not returning a browsable file list right now."}</div>`;
         return;
       }
       body.innerHTML = rows.map(file => {
@@ -1498,7 +2236,8 @@
         const thumbUrl = `/api/printers/${printerId}/file-thumbnail?file_name=${encodeURIComponent(displayName)}&session_token=${encodeURIComponent(sessionToken || "")}`;
         const startDisabled = hasActiveJob && !file.is_active;
         const deleteDisabled = hasActiveJob;
-        return `<tr><td class="file-name-cell" data-label="Name"><div class="file-name-wrap"><div class="file-thumb"><img loading="lazy" src="${thumbUrl}" alt="${escapeHtml(displayName)}" data-thumb="${escapeHtml(displayName)}"><span class="file-icon hidden" data-fallback="${escapeHtml(displayName)}">${escapeHtml(ext)}</span></div><div><div>${escapeHtml(displayName)}</div><div class="file-sub">${file.is_active ? "Running on printer" : "Ready in local storage"}</div></div></div></td><td data-label="Status"><span class="status-badge ${status.className}">${status.label}</span></td><td data-label="Time">${inferFileTime(file)}</td><td data-label="Size">${inferFileSize(displayName)}</td><td class="actions-cell" data-label="Actions"><div class="file-actions"><button class="btn btn-primary file-action" type="button" data-action="start-file" data-file="${escapeHtml(displayName)}" ${startDisabled ? "disabled title=\"Printer already has an active job\"" : ""}>Print</button><button class="btn btn-danger file-action danger" type="button" data-action="delete-file" data-file="${escapeHtml(displayName)}" ${deleteDisabled ? "disabled title=\"Stop current print before deleting files\"" : ""}>Delete</button><button class="btn btn-secondary file-action" type="button" data-action="info" data-file="${escapeHtml(displayName)}">Info</button></div></td></tr>`;
+        const isSelected = selectedFileName === displayName;
+        return `<article class="file-card${isSelected ? " selected" : ""}"><div class="file-thumb"><img loading="lazy" src="${thumbUrl}" alt="${escapeHtml(displayName)}" data-thumb="${escapeHtml(displayName)}"><span class="file-icon hidden" data-fallback="${escapeHtml(displayName)}">${escapeHtml(ext)}</span></div><div class="file-copy"><div class="file-title-row"><div class="file-title-stack"><div class="file-title">${escapeHtml(displayName)}</div><div class="file-sub">${file.is_active ? "Running on printer right now" : "Ready in local printer storage"}</div></div><span class="status-badge ${status.className} file-pill">${status.label}</span></div><div class="file-meta-grid"><div class="file-meta-chip"><span>State</span><strong>${inferFileTime(file)}</strong></div><div class="file-meta-chip"><span>Size</span><strong>${inferFileSize(displayName)}</strong></div><div class="file-meta-chip"><span>Type</span><strong>${escapeHtml(ext.toUpperCase())}</strong></div><div class="file-meta-chip"><span>Printer</span><strong>${escapeHtml(printerId)}</strong></div></div></div><div class="file-actions"><button class="btn btn-primary file-action" type="button" data-action="start-file" data-file="${escapeHtml(displayName)}" ${startDisabled ? "disabled title=\"Printer already has an active job\"" : ""}>Print</button><button class="btn btn-danger file-action danger" type="button" data-action="delete-file" data-file="${escapeHtml(displayName)}" ${deleteDisabled ? "disabled title=\"Stop current print before deleting files\"" : ""}>Delete</button><button class="btn btn-secondary file-action" type="button" data-action="info" data-file="${escapeHtml(displayName)}">Info</button></div></article>`;
       }).join("");
       body.querySelectorAll("img[data-thumb]").forEach(img => {
         img.addEventListener("error", () => {
@@ -1512,10 +2251,11 @@
         const action = button.getAttribute("data-action");
         if (action === "info") {
           button.addEventListener("click", () => {
+            selectedFileName = fileName;
             lastFileAction = `Selected ${fileName}`;
             text("upload-file-status", `Showing info for ${fileName}`);
             showFileInfo(fileName);
-            text("file-footer-right", lastFileAction);
+            renderFiles();
           });
           return;
         }
@@ -1554,6 +2294,7 @@
       const printNow = document.getElementById("upload-print-now");
       const button = document.getElementById("upload-file-button");
       const status = document.getElementById("upload-file-status");
+      input.addEventListener("change", updateUploadSelection);
       button.addEventListener("click", async () => {
         const file = input.files && input.files[0];
         if (!file) {
@@ -1579,6 +2320,7 @@
           lastFileAction = printNow.checked ? `Uploaded and queued ${file.name}` : `Uploaded ${file.name}`;
           status.textContent = printNow.checked ? `Uploaded ${file.name} and requested print start.` : `Uploaded ${file.name} to printer storage.`;
           input.value = "";
+          updateUploadSelection();
           await refresh();
         } catch (error) {
           status.textContent = `Upload failed: ${error}`;
@@ -1625,32 +2367,61 @@
       });
     }
 
-    async function sendJobCommand(action) {
+    async function postPrinterAction(path, statusPrefix) {
       const status = document.getElementById("job-action-status");
-      status.textContent = `${action === "pause" ? "Pausing" : "Resuming"} print...`;
+      status.textContent = `${statusPrefix}...`;
       try {
-        const res = await fetch(`/api/printers/${printerId}/${action}`, { method: "POST" });
+        const res = await fetch(`/api/printers/${printerId}/${path}`, { method: "POST" });
         if (!res.ok) throw new Error(`Request failed with ${res.status}`);
-        status.textContent = `${action === "pause" ? "Pause" : "Resume"} command sent.`;
+        status.textContent = `${statusPrefix} sent.`;
         setTimeout(() => {
-          if (status.textContent.endsWith("command sent.")) status.textContent = "";
+          if (status.textContent.endsWith(" sent.")) status.textContent = "";
         }, 3000);
         await refresh();
       } catch (error) {
-        status.textContent = `Failed to ${action} print: ${error}`;
+        status.textContent = `Failed: ${error}`;
+      }
+    }
+
+    async function sendTuningCommand() {
+      const status = document.getElementById("job-action-status");
+      const speed = Number(document.getElementById("tune-speed-input")?.value);
+      const zOffset = Number(document.getElementById("tune-zoffset-input")?.value);
+      const chamberFan = Number(document.getElementById("tune-chamber-input")?.value);
+      const coolingFan = Number(document.getElementById("tune-cooling-input")?.value);
+      if ([speed, zOffset, chamberFan, coolingFan].some(value => !Number.isFinite(value))) {
+        status.textContent = "Tuning values must be valid numbers.";
+        return;
+      }
+      status.textContent = "Applying tuning...";
+      try {
+        const res = await fetch(`/api/printers/${printerId}/tuning`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ speed, zOffset, chamberFan, coolingFan }),
+        });
+        if (!res.ok) throw new Error(`Request failed with ${res.status}`);
+        status.textContent = "Tuning applied.";
+        await refresh();
+      } catch (error) {
+        status.textContent = `Failed to apply tuning: ${error}`;
       }
     }
 
     function setupJobActions() {
-      document.getElementById("pause-job-button").addEventListener("click", () => sendJobCommand("pause"));
-      document.getElementById("resume-job-button").addEventListener("click", () => sendJobCommand("resume"));
+      document.getElementById("pause-job-button").addEventListener("click", () => postPrinterAction("pause", "Pause"));
+      document.getElementById("resume-job-button").addEventListener("click", () => postPrinterAction("resume", "Resume"));
       const stopButton = document.getElementById("stop-job-button");
       const status = document.getElementById("job-action-status");
       if (stopButton && status) {
-        stopButton.addEventListener("click", () => {
-          status.textContent = "Stop action is not available on this printer API yet.";
-        });
+        stopButton.addEventListener("click", () => postPrinterAction("cancel", "Cancel"));
       }
+      document.getElementById("home-axes-button")?.addEventListener("click", () => postPrinterAction("home", "Home axes"));
+      document.getElementById("led-on-button")?.addEventListener("click", () => postPrinterAction("led/on", "LED on"));
+      document.getElementById("led-off-button")?.addEventListener("click", () => postPrinterAction("led/off", "LED off"));
+      document.getElementById("runout-on-button")?.addEventListener("click", () => postPrinterAction("runout-sensor/on", "Runout sensor on"));
+      document.getElementById("runout-off-button")?.addEventListener("click", () => postPrinterAction("runout-sensor/off", "Runout sensor off"));
+      document.getElementById("apply-tuning-button")?.addEventListener("click", sendTuningCommand);
     }
 
     function setupViews() {
@@ -1659,7 +2430,6 @@
         files: { heading: "File Browser", subheading: "Compact storage table with fast print and delete actions." },
         camera: { heading: "Camera Feed", subheading: "Live printer view in a compact monitoring frame." },
         devices: { heading: "Devices", subheading: "Printer identity, network status, and motion telemetry." },
-        activity: { heading: "Activity", subheading: "Recent actions and current sync status from the UI." },
         settings: { heading: "Settings", subheading: "Local UI controls for refresh and camera behavior." }
       };
       const activateView = (target) => {
@@ -1677,7 +2447,6 @@
         document.getElementById("view-dashboard").classList.toggle("hidden", routedView !== "dashboard");
         document.getElementById("view-files").classList.toggle("hidden", routedView !== "files");
         document.getElementById("view-devices").classList.toggle("hidden", routedView !== "devices");
-        document.getElementById("view-activity").classList.toggle("hidden", routedView !== "activity");
         document.getElementById("view-more").classList.toggle("hidden", true);
         document.getElementById("view-settings").classList.toggle("hidden", routedView !== "settings");
         text("page-heading", config[target].heading);
@@ -1701,7 +2470,6 @@
         });
       });
       document.getElementById("more-open-devices")?.addEventListener("click", () => activateView("devices"));
-      document.getElementById("more-open-activity")?.addEventListener("click", () => activateView("activity"));
       document.getElementById("more-open-settings")?.addEventListener("click", () => activateView("settings"));
     }
 
@@ -1840,7 +2608,7 @@
         const statusPill = document.getElementById("online-pill");
         const sidebarOnline = document.getElementById("sidebar-online");
 
-        textMany(["hero-printer", "devices-target"], printer ? printer.name : printerId);
+        textMany(["devices-target"], printer ? printer.name : printerId);
         text("hero-connection", online ? "Printer online" : "Printer offline");
         statusPill.textContent = online ? "Online" : "Offline";
         sidebarOnline.textContent = online ? "Printer Connected" : "Printer Offline";
@@ -1851,23 +2619,23 @@
 
         if (!online) {
           text("hero-file", "Unavailable");
-          textMany(["machine-status", "devices-status", "job-status"], "Offline");
-          textMany(["job-file", "activity-current-file"], "Unavailable");
-          textMany(["job-layer", "activity-layer", "layer-text"], "0 / 0");
-          textMany(["job-byte", "activity-byte", "byte-text"], "0 / 0");
+          textMany(["machine-status", "devices-status"], "Offline");
+          textMany(["job-file"], "Unavailable");
+          textMany(["layer-text"], "0 / 0");
+          textMany(["byte-text"], "0 / 0");
           setBar("layer-bar", 0);
           setBar("byte-bar", 0);
           setBar("cpu-bar", 0);
           setBar("ram-bar", 0);
           text("cpu-text", "0%");
           text("ram-text", "0%");
-          text("job-temp-t0", "-");
-          text("job-temp-b", "-");
+          
           allFiles = [];
           renderTemps({ T0: { current: 0, target: 0 }, B: { current: 0, target: 0 } });
           renderFiles();
           document.getElementById("pause-job-button").disabled = true;
           document.getElementById("resume-job-button").disabled = true;
+          document.getElementById("stop-job-button").disabled = true;
           lastUpdatedAt = new Date();
           updateLastUpdatedLabel();
           setRefreshState(`Printer offline or unreachable at ${printer?.name || printerId}`, "error");
@@ -1896,23 +2664,88 @@
         textMany(["machine-name", "devices-name"], info.name || "Flashforge");
         textMany(["model-name", "devices-model"], info.model_name || "-");
         textMany(["machine-firmware", "devices-firmware"], info.firmware_version || "-");
-        textMany(["machine-status", "devices-status", "job-status"], status.machine_status || "-");
+        textMany(["machine-status", "devices-status"], status.machine_status || "-");
         textMany(["move-mode", "devices-move-mode"], status.move_mode || "-");
         textMany(["mac-address", "devices-mac"], info.mac_addr || "-");
         textMany(["tool-count", "devices-tool-count"], info.tool_count ?? "-");
-        textMany(["pos-x", "devices-pos-x"], info.position?.x ?? "-");
-        textMany(["pos-y", "devices-pos-y"], info.position?.y ?? "-");
-        textMany(["pos-z", "devices-pos-z"], info.position?.z ?? "-");
+        textMany(["devices-pos-x"], info.position?.x ?? "-");
+        textMany(["devices-pos-y"], info.position?.y ?? "-");
+        textMany(["devices-pos-z"], info.position?.z ?? "-");
         text("layer-text", `${progress.layer?.[0] ?? 0} / ${progress.layer?.[1] ?? 0}`);
         text("byte-text", `${progress.byte?.[0] ?? 0} / ${progress.byte?.[1] ?? 0}`);
         setBar("layer-bar", layerPct);
         setBar("byte-bar", bytePct);
-        textMany(["job-file", "activity-current-file"], status.current_file || "Idle");
-        textMany(["job-layer", "activity-layer"], `${progress.layer?.[0] ?? 0} / ${progress.layer?.[1] ?? 0}`);
-        textMany(["job-byte", "activity-byte"], `${progress.byte?.[0] ?? 0} / ${progress.byte?.[1] ?? 0}`);
-        text("job-temp-t0", temps.T0 ? `${Number(temps.T0.current).toFixed(1)} C / ${Number(temps.T0.target).toFixed(1)} C` : "-");
-        text("job-temp-b", temps.B ? `${Number(temps.B.current).toFixed(1)} C / ${Number(temps.B.target).toFixed(1)} C` : "-");
-        text("activity-file-action", lastFileAction);
+        textMany(["job-file"], status.current_file || "Idle");
+        
+
+        // Update Current Job section
+        const currentFile = status.current_file;
+        const machineStatus = status.machine_status;
+        const isPrinting = currentFile && currentFile !== "Idle" && machineStatus && 
+                          (machineStatus.includes("BUILDING") || machineStatus.includes("PRINTING") || 
+                           machineStatus.includes("PAUSED") || machineStatus.includes("RESUME"));
+        
+        const jobFileName = document.getElementById("job-file-name");
+        const jobStatusBadge = document.getElementById("job-status-badge");
+        const jobProgressBar = document.getElementById("job-progress-bar");
+        const jobProgressText = document.getElementById("job-percentage");
+        const jobLayerDetail = document.getElementById("job-layer-detail");
+        const jobTimeElapsed = document.getElementById("job-time-elapsed");
+        const jobTimeRemaining = document.getElementById("job-time-remaining");
+        const jobNozzleTemp = document.getElementById("job-nozzle-temp");
+        
+        if (isPrinting) {
+          const fileName = currentFile.split('/').pop() || currentFile;
+          jobFileName.textContent = fileName;
+          
+          // Set status badge
+          let statusText = "Printing";
+          let statusClass = "printing";
+          if (machineStatus?.includes("PAUSED")) {
+            statusText = "Paused";
+            statusClass = "paused";
+          } else if (machineStatus?.includes("ERROR") || machineStatus?.includes("FAILED")) {
+            statusText = "Error";
+            statusClass = "error";
+          }
+          
+          jobStatusBadge.textContent = statusText;
+          jobStatusBadge.className = `job-status-badge ${statusClass}`;
+          
+          // Calculate progress percentage
+          let progressPercent = 0;
+          if (progress.layer && progress.layer[1] > 0) {
+            progressPercent = Math.round((progress.layer[0] / progress.layer[1]) * 100);
+          } else if (progress.byte && progress.byte[1] > 0) {
+            progressPercent = Math.round((progress.byte[0] / progress.byte[1]) * 100);
+          }
+          
+          jobProgressBar.style.width = `${progressPercent}%`;
+          jobProgressText.textContent = `${progressPercent}%`;
+          
+          // Update layer details
+          jobLayerDetail.textContent = progress.layer ? `${progress.layer[0]} / ${progress.layer[1]}` : "0 / 0";
+          
+          // Update temperature
+          jobNozzleTemp.textContent = temps.T0?.current ? `${temps.T0.current}°C` : "--°C";
+          
+          // Time calculations (placeholder for now)
+          jobTimeElapsed.textContent = "0:00:00"; // TODO: Calculate actual elapsed time
+          jobTimeRemaining.textContent = "--:--:--"; // TODO: Calculate remaining time
+          renderCurrentJobThumbnail(currentFile);
+        } else {
+          jobFileName.textContent = "No active print";
+          jobStatusBadge.textContent = "Idle";
+          jobStatusBadge.className = "job-status-badge idle";
+          jobProgressBar.style.width = "0%";
+          jobProgressText.textContent = "0%";
+          jobLayerDetail.textContent = "0 / 0";
+          jobTimeElapsed.textContent = "0:00:00";
+          jobTimeRemaining.textContent = "--:--:--";
+          jobNozzleTemp.textContent = "--°C";
+          renderCurrentJobThumbnail("");
+        }
+
         const cpuValue = inferSystemMetric(bytePct, online ? 12 : 0);
         const ramValue = inferSystemMetric(layerPct * 0.7, 18);
         text("cpu-text", `${cpuValue}%`);
@@ -1923,6 +2756,7 @@
         const hasJob = Boolean(status.current_file);
         document.getElementById("pause-job-button").disabled = !hasJob;
         document.getElementById("resume-job-button").disabled = !hasJob;
+        document.getElementById("stop-job-button").disabled = !hasJob;
         renderTemps(temps);
         renderFiles();
         lastUpdatedAt = new Date();
@@ -1949,6 +2783,7 @@
       setupFileUpload();
       setupFileFilters();
       setupSettings();
+      updateUploadSelection();
       await loadConfiguredPrinters();
       syncSettingsUi();
       setupCamera();

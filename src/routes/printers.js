@@ -1,6 +1,7 @@
 import express from "express";
 import multer from "multer";
 import {
+  cancelPrinterJob,
   deletePrinterFile,
   getCameraSnapshot,
   getPrinterDetail,
@@ -8,8 +9,12 @@ import {
   getPrinterFiles,
   getPrinterFilesDebug,
   getPrinterSummary,
+  homePrinterAxes,
   proxyCameraStream,
   runPrinterRequest,
+  setPrinterLed,
+  setPrinterRunoutSensor,
+  setPrinterTuning,
   startPrinterFile,
   uploadPrinterFile,
 } from "../printerClient.js";
@@ -295,6 +300,81 @@ export function createPrinterRouter(config, { saveConfig, authManager }) {
   router.post("/:printerId/resume", requireAccess("write"), async (req, res, next) => {
     try {
       res.json(await runPrinterRequest(getPrinter(req.params.printerId), { type: "resume" }));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/:printerId/home", requireAccess("write"), async (req, res, next) => {
+    try {
+      res.json(await homePrinterAxes(getPrinter(req.params.printerId)));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/:printerId/cancel", requireAccess("write"), async (req, res, next) => {
+    try {
+      const printer = getPrinter(req.params.printerId);
+      requirePort8898Credentials(printer, req.params.printerId);
+      res.json(await cancelPrinterJob(printer));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/:printerId/led/:state", requireAccess("write"), async (req, res, next) => {
+    try {
+      const state = String(req.params.state || "").toLowerCase();
+      if (!["on", "off"].includes(state)) {
+        throw Object.assign(new Error("state must be 'on' or 'off'"), {
+          status: 400,
+          code: "VALIDATION_ERROR",
+        });
+      }
+      const printer = getPrinter(req.params.printerId);
+      requirePort8898Credentials(printer, req.params.printerId);
+      res.json(await setPrinterLed(printer, state === "on"));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/:printerId/runout-sensor/:state", requireAccess("write"), async (req, res, next) => {
+    try {
+      const state = String(req.params.state || "").toLowerCase();
+      if (!["on", "off"].includes(state)) {
+        throw Object.assign(new Error("state must be 'on' or 'off'"), {
+          status: 400,
+          code: "VALIDATION_ERROR",
+        });
+      }
+      const printer = getPrinter(req.params.printerId);
+      res.json(await setPrinterRunoutSensor(printer, state === "on"));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post("/:printerId/tuning", requireAccess("write"), async (req, res, next) => {
+    try {
+      const printer = getPrinter(req.params.printerId);
+      requirePort8898Credentials(printer, req.params.printerId);
+
+      const body = req.body || {};
+      const speed = Number(body.speed);
+      const zOffset = Number(body.zOffset);
+      const chamberFan = Number(body.chamberFan);
+      const coolingFan = Number(body.coolingFan);
+
+      if ([speed, zOffset, chamberFan, coolingFan].some((value) => Number.isNaN(value))) {
+        throw Object.assign(new Error("speed, zOffset, chamberFan, and coolingFan must be numbers"), {
+          status: 400,
+          code: "VALIDATION_ERROR",
+        });
+      }
+
+      res.json(await setPrinterTuning(printer, { speed, zOffset, chamberFan, coolingFan }));
     } catch (error) {
       next(error);
     }

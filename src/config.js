@@ -14,7 +14,7 @@ function defaultConfig() {
       passwordForRead: false,
       passwordForWrite: false,
       password: "change-me",
-      loginRequired: true,
+      loginRequired: false,
       slicerApiKey: "change-me-slicer-key",
     },
     printers: {},

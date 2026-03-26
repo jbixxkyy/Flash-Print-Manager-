@@ -8,6 +8,11 @@ const PRINTER_CAMERA_PORT = 8080;
 const PRINTER_CAMERA_STREAM_PATH = "/?action=stream";
 const DEFAULT_TIMEOUT_MS = 10000;
 const SOCKET_IDLE_TIMEOUT_MS = 150;
+const HTTP_COMMANDS = {
+  LIGHT_CONTROL_CMD: "lightControl_cmd",
+  PRINTER_CONTROL_CMD: "printerCtl_cmd",
+  JOB_CONTROL_CMD: "jobCtl_cmd",
+};
 
 function normalizeUploadFileName(fileName) {
   return String(fileName || "")
@@ -127,6 +132,7 @@ async function uploadPrinterFileTcp(printer, file, { fileName, printNow }) {
   }
 
   const socket = await openPrinterSocket(printer.ip);
+  let uploadCompleted = false;
 
   try {
     // Some Adventurer 5M firmware returns "Control failed." for M601 while still allowing M28/M29 uploads.
@@ -155,18 +161,25 @@ async function uploadPrinterFileTcp(printer, file, { fileName, printNow }) {
     if (!isTcpResponseSuccessful("~M29", finishResponse)) {
       throw new Error(finishResponse.trim() || "printer rejected TCP upload finalization");
     }
+    uploadCompleted = true;
 
     if (printNow) {
       const startPrintCommand = `~M23 0:/user/${normalizedFileName}\r\n`;
       const printResponse = await sendTcpCommand(socket, startPrintCommand, { timeoutMs: 10000 });
       if (!isTcpResponseSuccessful(startPrintCommand, printResponse)) {
-        throw new Error(printResponse.trim() || "printer rejected TCP start print command");
+        const error = new Error(printResponse.trim() || "printer rejected TCP start print command");
+        error.code = "PRINT_START_FAILED_AFTER_UPLOAD";
+        error.uploadCompleted = true;
+        throw error;
       }
     }
 
     socket.write("~M602\r\n");
     return { success: true, method: "tcp" };
   } finally {
+    if (uploadCompleted && socket.writable) {
+      socket.write("~M602\r\n");
+    }
     socket.destroy();
   }
 }
@@ -330,6 +343,32 @@ async function callPrinterJson(printer, path, payload, { timeoutMs = DEFAULT_TIM
     return body;
   } finally {
     timer.clear();
+  }
+}
+
+async function sendPrinterControlCommand(printer, command, args) {
+  await callPrinterJson(printer, "/control", {
+    serialNumber: normalizeSerialNumber(printer.serialNumber),
+    checkCode: printer.checkCode,
+    payload: { cmd: command, args },
+  });
+  return true;
+}
+
+async function sendTcpControlCommand(printer, command, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+  const socket = await openPrinterSocket(printer.ip);
+  try {
+    try {
+      await sendTcpCommand(socket, "~M601 S1\r\n", { timeoutMs: 5000 });
+    } catch {
+      // Login is best-effort; many firmwares still accept direct commands.
+    }
+    const cmdWithNewline = command.endsWith("\r\n") ? command : `${command}\r\n`;
+    const response = await sendTcpCommand(socket, cmdWithNewline, { timeoutMs });
+    socket.write("~M602\r\n");
+    return isTcpResponseSuccessful(command, response);
+  } finally {
+    socket.destroy();
   }
 }
 
@@ -514,6 +553,10 @@ export async function uploadPrinterFile(printer, file, { fileName, printNow }) {
   try {
     return await uploadPrinterFileTcp(printer, file, { fileName, printNow });
   } catch (tcpError) {
+    if (tcpError?.uploadCompleted) {
+      throw tcpError;
+    }
+
     const form = new FormData();
     form.append("serialNumber", normalizeSerialNumber(printer.serialNumber));
     form.append("checkCode", printer.checkCode);
@@ -546,6 +589,66 @@ export async function uploadPrinterFile(printer, file, { fileName, printNow }) {
       timer.clear();
     }
   }
+}
+
+export async function setPrinterLed(printer, enabled) {
+  try {
+    await sendPrinterControlCommand(printer, HTTP_COMMANDS.LIGHT_CONTROL_CMD, {
+      status: enabled ? "open" : "close",
+    });
+    return { success: true, method: "http" };
+  } catch {
+    const tcpCommand = enabled ? "~M146 r255 g255 b255 F0" : "~M146 r0 g0 b0 F0";
+    const ok = await sendTcpControlCommand(printer, tcpCommand, { timeoutMs: 8000 });
+    if (!ok) {
+      throw new Error(`failed to ${enabled ? "enable" : "disable"} LED`);
+    }
+    return { success: true, method: "tcp-fallback" };
+  }
+}
+
+export async function setPrinterRunoutSensor(printer, enabled) {
+  const ok = await sendTcpControlCommand(printer, enabled ? "~M405" : "~M406", { timeoutMs: 8000 });
+  if (!ok) {
+    throw new Error(`failed to ${enabled ? "enable" : "disable"} runout sensor`);
+  }
+  return { success: true };
+}
+
+export async function homePrinterAxes(printer) {
+  const ok = await sendTcpControlCommand(printer, "~G28", { timeoutMs: 10000 });
+  if (!ok) {
+    throw new Error("failed to home axes");
+  }
+  return { success: true };
+}
+
+export async function cancelPrinterJob(printer) {
+  try {
+    await sendPrinterControlCommand(printer, HTTP_COMMANDS.JOB_CONTROL_CMD, {
+      jobID: "",
+      action: "cancel",
+    });
+    return { success: true, method: "http" };
+  } catch {
+    const ok = await sendTcpControlCommand(printer, "~M26", { timeoutMs: 8000 });
+    if (!ok) {
+      throw new Error("failed to cancel print");
+    }
+    return { success: true, method: "tcp-fallback" };
+  }
+}
+
+export async function setPrinterTuning(printer, { speed, zOffset, chamberFan, coolingFan }) {
+  const args = {
+    zAxisCompensation: Number(zOffset) || 0,
+    speed: Number(speed) || 100,
+    chamberFan: Number(chamberFan) || 0,
+    coolingFan: Number(coolingFan) || 0,
+    coolingLeftFan: 0,
+  };
+  await sendPrinterControlCommand(printer, HTTP_COMMANDS.PRINTER_CONTROL_CMD, args);
+  return { success: true };
 }
 
 export async function openCameraStream(printer) {

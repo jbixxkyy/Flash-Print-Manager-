@@ -1,0 +1,22 @@
+Orca Slicer direct print setup for this Print Pilot server
+
+Use these settings in Orca Slicer:
+
+Host type: OctoPrint
+API key: orca
+Printer ID: main
+
+URL options:
+
+If Orca wants the main server URL:
+http://192.168.1.166:8080
+
+If Orca wants the OctoPrint base path:
+http://192.168.1.166:8080/octoprint
+
+Notes:
+- Do not use the printer IP here. Use the IP of the computer running Print Pilot.
+- This project is set up to use printerId=main by default.
+- The printer configured in config.json is at 192.168.1.28.
+- If you use Tailscale later, replace <this-computer-ip> with that Tailscale IP.
+- The bridge endpoints in this app are /octoprint/api/version and /octoprint/api/files/local.

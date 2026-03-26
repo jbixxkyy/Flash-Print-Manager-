@@ -1,0 +1,56 @@
+# FlashForge Python API Documentation
+
+This documentation covers the Python surface for `flashforge-python-api`.
+
+## Before You Start
+
+This repository and `@ghosttypes/ff-api` share the same protocol/domain baseline, but they do not promise strict 1:1 public API parity.
+
+Read [parity.md](parity.md) first if you are comparing both libraries or maintaining downstream integrations across both languages.
+
+## Documentation Structure
+
+- [Getting Started](client.md)
+- [Parity Notes](parity.md)
+- [API Reference](api_reference.md)
+- [Data Models](models.md)
+- [Protocols](protocols.md)
+- [Advanced Usage](advanced.md)
+
+## Recommended Entry Points
+
+- `FlashForgeClient` for modern printer access
+- `PrinterDiscovery` for new discovery code
+- `FlashForgePrinterDiscovery` only when you need compatibility with older Python callers
+
+## Quick Example
+
+```python
+import asyncio
+from flashforge import FlashForgeClient, PrinterDiscovery
+
+
+async def main():
+    discovery = PrinterDiscovery()
+    printers = await discovery.discover()
+
+    if not printers:
+        print("No printers found")
+        return
+
+    printer = printers[0]
+
+    async with FlashForgeClient(
+        printer.ip_address,
+        printer.serial_number or "SERIAL_NUMBER",
+        "CHECK_CODE",
+    ) as client:
+        if not await client.initialize():
+            return
+
+        status = await client.get_printer_status()
+        print(status.machine_state)
+
+
+asyncio.run(main())
+```

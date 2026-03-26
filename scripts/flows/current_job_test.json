@@ -1,0 +1,11 @@
+{
+  "name": "current-job-test",
+  "view": "dashboard",
+  "target_selector": "#dashboard-job-card",
+  "dump_selector": "#dashboard-job-card",
+  "steps": [
+    { "action": "wait", "ms": 5000 },
+    { "action": "assert", "kind": "visible", "selector": "#dashboard-job-card" },
+    { "action": "assert", "kind": "text_contains", "selector": "#job-file-name", "expected": "toolbox.gcode" }
+  ]
+}

@@ -6,8 +6,12 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "tunnel": "lt --port 8080",
-    "free:url": "lt --port 8080"
+    "ui:preview": "node scripts/ui-preview.mjs",
+    "ui:tour": "node scripts/ui-tour.mjs",
+    "ui:tour:files": "node scripts/ui-tour.mjs desktop:files desktop:files-selected desktop:files-search mobile:files",
+    "ui:tour:desktop-files": "node scripts/ui-tour.mjs desktop:files desktop:files-selected desktop:files-search",
+    "ui:probe": "node scripts/ui-probe.mjs",
+    "ui:flow:settings": "node scripts/ui-probe.mjs --flow=scripts/flows/settings_inspect.json"
   },
   "dependencies": {
     "cors": "^2.8.5",
@@ -16,6 +20,6 @@
     "multer": "^1.4.5-lts.1"
   },
   "devDependencies": {
-    "localtunnel": "^2.0.2"
+    "playwright": "^1.58.2"
   }
 }
