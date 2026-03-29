@@ -9,7 +9,7 @@ function parseBool(value) {
   return normalized === "true" || normalized === "1" || normalized === "on" || normalized === "yes";
 }
 
-export function createSlicerBridgeRouter(config) {
+export function createSlicerBridgeRouter(config, { discordNotifier } = {}) {
   const router = express.Router();
   const octoServerVersion = "1.10.3";
   const octoApiVersion = "0.1";
@@ -146,6 +146,7 @@ export function createSlicerBridgeRouter(config) {
       const printNow = parseBool(req.body?.print || req.body?.select || req.body?.print_now);
 
       await uploadPrinterFile(printer, req.file, { fileName, printNow });
+      discordNotifier?.notifyEvent?.("uploadComplete", printerId, "Upload Complete", printNow ? `${fileName} uploaded from Orca and print was requested.` : `${fileName} uploaded from Orca to printer storage.`);
 
       res.status(201).json({
         done: true,
@@ -160,6 +161,10 @@ export function createSlicerBridgeRouter(config) {
         printStarted: printNow,
       });
     } catch (error) {
+      try {
+        const printerId = resolvePrinterId(req);
+        discordNotifier?.notifyEvent?.("uploadFailed", printerId, "Upload Failed", error.message || "The Orca upload failed.");
+      } catch {}
       next(error);
     }
   });

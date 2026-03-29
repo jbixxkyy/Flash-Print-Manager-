@@ -1,7 +1,12 @@
 node_modules/
+.venv/
 .env
 .env.tunnel
 data/
 config.json
 *.log
 tmp/
+__pycache__/
+python_backend/__pycache__/
+OrcaSlicer/
+tmp-codex-upload-test.gcode

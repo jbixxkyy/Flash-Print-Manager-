@@ -17,6 +17,22 @@ function defaultConfig() {
       loginRequired: false,
       slicerApiKey: "change-me-slicer-key",
     },
+    notifications: {
+      discord: {
+        enabled: false,
+        webhookUrl: "",
+        webhooks: [],
+        intervalMs: 30000,
+        events: {
+          printStarted: true,
+          printPaused: true,
+          printCompleted: true,
+          uploadComplete: true,
+          uploadFailed: true,
+          printerError: true,
+        },
+      },
+    },
     printers: {},
   };
 }
@@ -40,6 +56,12 @@ export function loadConfig() {
   }
   if (typeof config.auth.slicerApiKey !== "string") {
     config.auth.slicerApiKey = config.auth.password || defaultConfig().auth.slicerApiKey;
+  }
+  if (!config.notifications || typeof config.notifications !== "object") {
+    config.notifications = defaultConfig().notifications;
+  }
+  if (!config.notifications.discord || typeof config.notifications.discord !== "object") {
+    config.notifications.discord = defaultConfig().notifications.discord;
   }
 
   return config;

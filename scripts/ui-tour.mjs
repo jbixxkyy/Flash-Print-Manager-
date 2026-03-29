@@ -11,12 +11,13 @@ const captureCatalog = {
   "desktop:files": "desktop/files.png",
   "desktop:files-selected": "desktop/files-selected.png",
   "desktop:files-search": "desktop/files-search.png",
+  "desktop:tuning": "desktop/tuning.png",
   "desktop:devices": "desktop/devices.png",
   "desktop:settings": "desktop/settings.png",
   "mobile:dashboard": "mobile/dashboard.png",
   "mobile:camera": "mobile/camera.png",
   "mobile:files": "mobile/files.png",
-  "mobile:settings": "mobile/settings.png",
+  "mobile:tuning": "mobile/tuning.png",
 };
 
 function shouldCapture(target) {
@@ -102,6 +103,11 @@ async function captureDesktop(browser, output) {
     await shot(page, output, "desktop", "devices");
   }
 
+  await clickView(page, "tuning");
+  if (shouldCapture("desktop:tuning")) {
+    await shot(page, output, "desktop", "tuning");
+  }
+
   await clickView(page, "settings");
   if (shouldCapture("desktop:settings")) {
     await shot(page, output, "desktop", "settings");
@@ -134,10 +140,10 @@ async function captureMobile(browser, output) {
     await shot(page, output, "mobile", "files");
   }
 
-  await page.locator('.mobile-tab-item[data-view="settings"]').click();
+  await page.locator('.mobile-tab-item[data-view="tuning"]').click();
   await page.waitForTimeout(350);
-  if (shouldCapture("mobile:settings")) {
-    await shot(page, output, "mobile", "settings");
+  if (shouldCapture("mobile:tuning")) {
+    await shot(page, output, "mobile", "tuning");
   }
 
   await page.close();

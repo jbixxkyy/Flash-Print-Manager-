@@ -1,308 +1,14 @@
-import net from "node:net";
 import { Readable } from "node:stream";
-import { parseFilesResponse, parseKvResponse, parseProgressResponse } from "./lib/parse.js";
 
-const PRINTER_API_PORT = 8899;
-const PRINTER_HTTP_PORT = 8898;
 const PRINTER_CAMERA_PORT = 8080;
 const PRINTER_CAMERA_STREAM_PATH = "/?action=stream";
 const DEFAULT_TIMEOUT_MS = 10000;
-const SOCKET_IDLE_TIMEOUT_MS = 150;
-const HTTP_COMMANDS = {
-  LIGHT_CONTROL_CMD: "lightControl_cmd",
-  PRINTER_CONTROL_CMD: "printerCtl_cmd",
-  JOB_CONTROL_CMD: "jobCtl_cmd",
-};
-
-function normalizeUploadFileName(fileName) {
-  return String(fileName || "")
-    .split("/")
-    .pop()
-    .replace(/[^\w\s\-().+%,@[\]{}:;!#$^&*=<>?]/g, "_")
-    .trim();
-}
-
-function isTcpResponseSuccessful(command, responseText) {
-  const normalized = String(responseText || "").toLowerCase();
-  if (!normalized) {
-    return false;
-  }
-
-  if (command.startsWith("~M28") || command.startsWith("~M29")) {
-    return !/error:|control failed\.|file is not available|cannot create file|not enough space/.test(normalized);
-  }
-
-  if (command.startsWith("~M601")) {
-    return normalized.includes("control success") || normalized.includes("have been connected");
-  }
-
-  if (command.startsWith("~M23")) {
-    return normalized.includes("ok") || normalized.includes("success");
-  }
-
-  return normalized.includes("ok");
-}
-
-function openPrinterSocket(host) {
-  return new Promise((resolve, reject) => {
-    const socket = net.createConnection({ host, port: PRINTER_API_PORT });
-    const onError = (error) => {
-      socket.destroy();
-      reject(error);
-    };
-
-    socket.once("error", onError);
-    socket.once("connect", () => {
-      socket.off("error", onError);
-      socket.setNoDelay(true);
-      resolve(socket);
-    });
-  });
-}
-
-function waitForSocketResponse(socket, { idleMs = SOCKET_IDLE_TIMEOUT_MS, timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
-  return new Promise((resolve, reject) => {
-    const chunks = [];
-    let firstChunkSeen = false;
-    let idleTimer = null;
-    let hardTimer = null;
-
-    const cleanup = () => {
-      socket.off("data", onData);
-      socket.off("error", onError);
-      socket.off("close", onClose);
-      if (idleTimer) clearTimeout(idleTimer);
-      if (hardTimer) clearTimeout(hardTimer);
-    };
-
-    const finish = () => {
-      cleanup();
-      resolve(Buffer.concat(chunks).toString("utf8"));
-    };
-
-    const onData = (chunk) => {
-      firstChunkSeen = true;
-      chunks.push(chunk);
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(finish, idleMs);
-    };
-
-    const onError = (error) => {
-      cleanup();
-      reject(error);
-    };
-
-    const onClose = () => {
-      cleanup();
-      if (firstChunkSeen) {
-        resolve(Buffer.concat(chunks).toString("utf8"));
-        return;
-      }
-      reject(new Error("printer closed the TCP connection unexpectedly"));
-    };
-
-    hardTimer = setTimeout(() => {
-      cleanup();
-      reject(new Error("timed out waiting for printer TCP response"));
-    }, timeoutMs);
-
-    socket.on("data", onData);
-    socket.once("error", onError);
-    socket.once("close", onClose);
-  });
-}
-
-async function sendTcpCommand(socket, command, options) {
-  socket.write(command);
-  if (!socket.writableNeedDrain) {
-    return waitForSocketResponse(socket, options);
-  }
-
-  await new Promise((resolve, reject) => {
-    socket.once("drain", resolve);
-    socket.once("error", reject);
-  });
-  return waitForSocketResponse(socket, options);
-}
-
-async function uploadPrinterFileTcp(printer, file, { fileName, printNow }) {
-  const normalizedFileName = normalizeUploadFileName(fileName);
-  if (!normalizedFileName) {
-    throw new Error("invalid upload file name");
-  }
-
-  const socket = await openPrinterSocket(printer.ip);
-  let uploadCompleted = false;
-
-  try {
-    // Some Adventurer 5M firmware returns "Control failed." for M601 while still allowing M28/M29 uploads.
-    // Treat login as best-effort instead of a hard requirement.
-    try {
-      await sendTcpCommand(socket, "~M601 S1\r\n");
-    } catch {
-      // Ignore login handshake errors and continue with raw upload commands.
-    }
-
-    const startUploadCommand = `~M28 ${file.buffer.length} 0:/user/${normalizedFileName}\r\n`;
-    const prepResponse = await sendTcpCommand(socket, startUploadCommand, { timeoutMs: 10000 });
-    if (!isTcpResponseSuccessful(startUploadCommand, prepResponse)) {
-      throw new Error(prepResponse.trim() || "printer rejected TCP upload initialization");
-    }
-
-    socket.write(file.buffer);
-    if (socket.writableNeedDrain) {
-      await new Promise((resolve, reject) => {
-        socket.once("drain", resolve);
-        socket.once("error", reject);
-      });
-    }
-
-    const finishResponse = await sendTcpCommand(socket, "~M29\r\n", { timeoutMs: 10000 });
-    if (!isTcpResponseSuccessful("~M29", finishResponse)) {
-      throw new Error(finishResponse.trim() || "printer rejected TCP upload finalization");
-    }
-    uploadCompleted = true;
-
-    if (printNow) {
-      const startPrintCommand = `~M23 0:/user/${normalizedFileName}\r\n`;
-      const printResponse = await sendTcpCommand(socket, startPrintCommand, { timeoutMs: 10000 });
-      if (!isTcpResponseSuccessful(startPrintCommand, printResponse)) {
-        const error = new Error(printResponse.trim() || "printer rejected TCP start print command");
-        error.code = "PRINT_START_FAILED_AFTER_UPLOAD";
-        error.uploadCompleted = true;
-        throw error;
-      }
-    }
-
-    socket.write("~M602\r\n");
-    return { success: true, method: "tcp" };
-  } finally {
-    if (uploadCompleted && socket.writable) {
-      socket.write("~M602\r\n");
-    }
-    socket.destroy();
-  }
-}
-
-function instructionFor(request) {
-  switch (request.type) {
-    case "control": return "~M601 S1\r\n";
-    case "info": return "~M115\r\n";
-    case "status": return "~M119\r\n";
-    case "temperatures": return "~M105\r\n";
-    case "progress": return "~M27\r\n";
-    case "headPosition": return "~M114\r\n";
-    case "files": return "~M661\r\n";
-    case "pause": return "~M25\r\n";
-    case "resume": return "~M24\r\n";
-    case "setTemperature":
-      // Bed setpoint is more reliable on Flashforge firmware via M140 than M104 T1.
-      if (Number(request.index) === 1) return `~M140 S${request.temperature}\r\n`;
-      return `~M104 S${request.temperature} T${request.index}\r\n`;
-    default: throw new Error(`unknown request type: ${request.type}`);
-  }
-}
-
-function parseResponse(request, responseText) {
-  if (["control", "pause", "resume", "setTemperature"].includes(request.type)) {
-    return { success: true };
-  }
-
-  if (request.type === "files") {
-    return parseFilesResponse(responseText);
-  }
-
-  if (request.type === "progress") {
-    return parseProgressResponse(responseText);
-  }
-
-  const kv = parseKvResponse(responseText);
-
-  switch (request.type) {
-    case "info":
-      return {
-        name: kv["Machine Name"],
-        firmware_version: kv.Firmware,
-        sn: kv.SN,
-        tool_count: Number(kv["Tool Count"] || 0),
-        model_name: kv["Machine Type"],
-        mac_addr: kv["Mac Address"],
-        position: {
-          x: Number(kv.X || 0),
-          y: Number(kv.Y || 0),
-          z: Number(kv.Z || 0),
-        },
-      };
-    case "status":
-      return {
-        end_stop: {
-          x_max: Number(kv["X-max"] || 0),
-          y_max: Number(kv["Y-max"] || 0),
-          z_min: Number(kv["Z-min"] || 0),
-        },
-        machine_status: kv.MachineStatus,
-        move_mode: kv.MoveMode,
-        led: kv.LED === "1",
-        current_file: kv.CurrentFile || null,
-      };
-    case "temperatures":
-      return Object.fromEntries(Object.entries(kv).map(([key, value]) => {
-        const [current, target] = String(value).split("/").map(Number);
-        return [key, { current, target }];
-      }));
-    case "headPosition":
-      return {
-        x: Number(kv.X || 0),
-        y: Number(kv.Y || 0),
-        z: Number(kv.Z || 0),
-        a: Number(kv.A || 0),
-        b: Number(kv.B || 0),
-      };
-    default:
-      throw new Error(`unhandled parse type: ${request.type}`);
-  }
-}
-
-function readSocket(host, instructions) {
-  return new Promise((resolve, reject) => {
-    const socket = net.createConnection({ host, port: PRINTER_API_PORT });
-    const responses = [];
-    let currentInstruction = 0;
-    let chunks = [];
-    let settled = false;
-
-    const finish = (callback, value) => {
-      if (settled) return;
-      settled = true;
-      socket.destroy();
-      callback(value);
-    };
-
-    socket.on("connect", () => {
-      socket.setTimeout(5000);
-      socket.write(instructions[currentInstruction]);
-    });
-
-    socket.on("data", (chunk) => {
-      chunks.push(chunk);
-      socket.setTimeout(150);
-    });
-
-    socket.on("timeout", () => {
-      responses.push(Buffer.concat(chunks).toString("utf8"));
-      chunks = [];
-      currentInstruction += 1;
-      if (currentInstruction < instructions.length) {
-        socket.setTimeout(5000);
-        socket.write(instructions[currentInstruction]);
-        return;
-      }
-      finish(resolve, responses.at(-1) || "");
-    });
-
-    socket.on("error", (error) => finish(reject, error));
-  });
-}
+const THUMBNAIL_CACHE_TTL_MS = 10 * 60 * 1000;
+const THUMBNAIL_CACHE_MAX_ENTRIES = 200;
+const PYTHON_BACKEND_URL = process.env.FLASHFORGE_PYTHON_BACKEND_URL
+  || `http://${process.env.FLASHFORGE_PYTHON_BACKEND_HOST || "127.0.0.1"}:${process.env.FLASHFORGE_PYTHON_BACKEND_PORT || "9560"}`;
+const thumbnailCache = new Map();
+const inflightThumbnailRequests = new Map();
 
 function normalizeSerialNumber(serialNumber) {
   return String(serialNumber).startsWith("SN") ? String(serialNumber) : `SN${serialNumber}`;
@@ -310,6 +16,68 @@ function normalizeSerialNumber(serialNumber) {
 
 function normalizeListedFileName(fileName) {
   return String(fileName || "").split("/").pop();
+}
+
+function compactPrinter(printer) {
+  return {
+    ip: printer.ip,
+    serialNumber: normalizeSerialNumber(printer.serialNumber),
+    checkCode: printer.checkCode,
+  };
+}
+
+function getThumbnailCacheKey(printer, fileName) {
+  return `${printer.ip}|${normalizeSerialNumber(printer.serialNumber)}|${normalizeListedFileName(fileName)}`;
+}
+
+function pruneThumbnailCache() {
+  const now = Date.now();
+  for (const [key, entry] of thumbnailCache.entries()) {
+    if (!entry || entry.expiresAt <= now) {
+      thumbnailCache.delete(key);
+    }
+  }
+
+  while (thumbnailCache.size > THUMBNAIL_CACHE_MAX_ENTRIES) {
+    const oldestKey = thumbnailCache.keys().next().value;
+    if (!oldestKey) {
+      break;
+    }
+    thumbnailCache.delete(oldestKey);
+  }
+}
+
+function getCachedThumbnail(printer, fileName) {
+  const key = getThumbnailCacheKey(printer, fileName);
+  const entry = thumbnailCache.get(key);
+  if (!entry) {
+    return null;
+  }
+  if (entry.expiresAt <= Date.now()) {
+    thumbnailCache.delete(key);
+    return null;
+  }
+  thumbnailCache.delete(key);
+  thumbnailCache.set(key, entry);
+  return {
+    bytes: Buffer.from(entry.bytes),
+    contentType: entry.contentType,
+    cached: true,
+  };
+}
+
+function storeCachedThumbnail(printer, fileName, thumbnail) {
+  pruneThumbnailCache();
+  thumbnailCache.set(getThumbnailCacheKey(printer, fileName), {
+    bytes: Buffer.from(thumbnail.bytes),
+    contentType: thumbnail.contentType,
+    expiresAt: Date.now() + THUMBNAIL_CACHE_TTL_MS,
+  });
+}
+
+function invalidateThumbnail(printer, fileName) {
+  thumbnailCache.delete(getThumbnailCacheKey(printer, fileName));
+  inflightThumbnailRequests.delete(getThumbnailCacheKey(printer, fileName));
 }
 
 function withTimeout(ms) {
@@ -321,65 +89,252 @@ function withTimeout(ms) {
   };
 }
 
-async function callPrinterJson(printer, path, payload, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+async function callPythonBackendJson(path, payload, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
   const timer = withTimeout(timeoutMs);
   try {
-    const response = await fetch(`http://${printer.ip}:${PRINTER_HTTP_PORT}${path}`, {
+    const response = await fetch(`${PYTHON_BACKEND_URL}${path}`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(payload),
       signal: timer.signal,
     });
-    const responseText = await response.text();
-    let body;
-    try {
-      body = JSON.parse(responseText);
-    } catch (error) {
-      throw new Error(`invalid JSON from printer: ${error.message}`);
+
+    const text = await response.text();
+    let body = {};
+    if (text) {
+      try {
+        body = JSON.parse(text);
+      } catch (error) {
+        throw new Error(`invalid JSON from python backend: ${error.message}`);
+      }
     }
-    if (body?.code !== 0) {
-      throw new Error(body?.message || "unknown printer error");
+
+    if (!response.ok) {
+      throw new Error(body?.error || body?.message || `python backend request failed (${response.status})`);
     }
+
     return body;
   } finally {
     timer.clear();
   }
 }
 
-async function sendPrinterControlCommand(printer, command, args) {
-  await callPrinterJson(printer, "/control", {
-    serialNumber: normalizeSerialNumber(printer.serialNumber),
-    checkCode: printer.checkCode,
-    payload: { cmd: command, args },
-  });
-  return true;
+async function callPythonBackendBinary(path, payload, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
+  const timer = withTimeout(timeoutMs);
+  try {
+    const response = await fetch(`${PYTHON_BACKEND_URL}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: timer.signal,
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      let body = {};
+      try {
+        body = text ? JSON.parse(text) : {};
+      } catch {
+        body = {};
+      }
+      throw new Error(body?.error || `python backend request failed (${response.status})`);
+    }
+
+    return {
+      bytes: Buffer.from(await response.arrayBuffer()),
+      contentType: response.headers.get("content-type") || "application/octet-stream",
+    };
+  } finally {
+    timer.clear();
+  }
 }
 
-async function sendTcpControlCommand(printer, command, { timeoutMs = DEFAULT_TIMEOUT_MS } = {}) {
-  const socket = await openPrinterSocket(printer.ip);
+async function uploadViaPythonBackend(printer, file, { fileName, printNow, levelingBeforePrint = false }) {
+  const form = new FormData();
+  form.append("printer", JSON.stringify(compactPrinter(printer)));
+  form.append("fileName", normalizeListedFileName(fileName));
+  form.append("printNow", String(Boolean(printNow)));
+  form.append("levelingBeforePrint", String(Boolean(levelingBeforePrint)));
+  form.append("file", new Blob([file.buffer], { type: "application/octet-stream" }), normalizeListedFileName(fileName));
+
+  const timer = withTimeout(120000);
   try {
-    try {
-      await sendTcpCommand(socket, "~M601 S1\r\n", { timeoutMs: 5000 });
-    } catch {
-      // Login is best-effort; many firmwares still accept direct commands.
+    const response = await fetch(`${PYTHON_BACKEND_URL}/v1/upload-file`, {
+      method: "POST",
+      body: form,
+      signal: timer.signal,
+    });
+
+    const text = await response.text();
+    let body = {};
+    if (text) {
+      try {
+        body = JSON.parse(text);
+      } catch (error) {
+        throw new Error(`invalid JSON from python backend: ${error.message}`);
+      }
     }
-    const cmdWithNewline = command.endsWith("\r\n") ? command : `${command}\r\n`;
-    const response = await sendTcpCommand(socket, cmdWithNewline, { timeoutMs });
-    socket.write("~M602\r\n");
-    return isTcpResponseSuccessful(command, response);
+
+    if (!response.ok) {
+      throw new Error(body?.error || body?.message || `python backend upload failed (${response.status})`);
+    }
+
+    return body;
   } finally {
-    socket.destroy();
+    timer.clear();
   }
+}
+
+function formatDurationLabel(totalSeconds) {
+  const seconds = Number(totalSeconds);
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return null;
+  }
+
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+  if (minutes > 0) {
+    return secs > 0 ? `${minutes}m ${secs}s` : `${minutes}m`;
+  }
+  return `${secs}s`;
+}
+
+function parseDurationFromFileName(fileName) {
+  const name = normalizeListedFileName(fileName).replace(/\.[^.]+$/, "");
+  const matches = [...name.matchAll(/(?:^|[^a-z0-9])(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?(?=$|[^a-z0-9])/gi)]
+    .map((match) => ({
+      hours: Number(match[1] || 0),
+      minutes: Number(match[2] || 0),
+      seconds: Number(match[3] || 0),
+      raw: match[0],
+    }))
+    .filter((match) => match.raw && (match.hours || match.minutes || match.seconds));
+
+  if (!matches.length) {
+    return { seconds: null, label: null };
+  }
+
+  const last = matches.at(-1);
+  const seconds = (last.hours * 3600) + (last.minutes * 60) + last.seconds;
+  return {
+    seconds: seconds || null,
+    label: formatDurationLabel(seconds),
+  };
+}
+
+function parseMaterialFromFileName(fileName) {
+  const name = normalizeListedFileName(fileName).toUpperCase();
+  const match = name.match(/(?:^|[_\-.() ])[ ]*(PLA|PETG|ABS|ASA|TPU|PET|HIPS|NYLON|PC|PVA|WOOD|CF)(?=$|[_\-.() ])/);
+  return match?.[1] || null;
+}
+
+function parseFileMetadata(fileName) {
+  const displayName = normalizeListedFileName(fileName);
+  const extension = displayName.includes(".") ? displayName.split(".").pop().toLowerCase() : "";
+  const duration = parseDurationFromFileName(displayName);
+  const material = parseMaterialFromFileName(displayName);
+
+  return {
+    display_name: displayName,
+    extension,
+    material,
+    estimated_duration_seconds: duration.seconds,
+    estimated_duration_label: duration.label,
+  };
+}
+
+function applyRecentFileMetadata(file, recentDetail) {
+  if (!recentDetail || typeof recentDetail !== "object") {
+    return;
+  }
+
+  const materialName = recentDetail.materialName
+    || recentDetail.materialType
+    || recentDetail.material?.materialName
+    || recentDetail.materialStationInfo?.[0]?.materialName
+    || null;
+  const printingTime = Number(recentDetail.printingTime || 0) || null;
+
+  if (materialName && !file.material) {
+    file.material = materialName;
+  }
+  if (printingTime && !file.estimated_duration_seconds) {
+    file.estimated_duration_seconds = printingTime;
+    file.estimated_duration_label = formatDurationLabel(printingTime);
+  }
+  file.recent_detail = recentDetail;
+}
+
+function normalizeRecentFileEntries(body) {
+  const detailedEntries = Array.isArray(body?.gcodeListDetail) ? body.gcodeListDetail : [];
+  if (detailedEntries.length) {
+    return detailedEntries
+      .filter((entry) => entry && typeof entry === "object")
+      .map((entry) => ({
+        name: normalizeListedFileName(entry.gcodeFileName || entry.fileName || entry.name),
+        recent_detail: entry,
+      }))
+      .filter((entry) => entry.name);
+  }
+
+  const rawEntries = Array.isArray(body?.gcodeList) ? body.gcodeList : [];
+  return rawEntries
+    .map((entry) => {
+      if (typeof entry === "string") {
+        return { name: normalizeListedFileName(entry), recent_detail: null };
+      }
+      if (entry && typeof entry === "object") {
+        return {
+          name: normalizeListedFileName(entry.gcodeFileName || entry.fileName || entry.name),
+          recent_detail: entry,
+        };
+      }
+      return null;
+    })
+    .filter((entry) => entry?.name);
+}
+
+function mergePrinterFileEntries(tcpFiles, recentFiles) {
+  const merged = new Map();
+
+  for (const file of tcpFiles || []) {
+    const name = normalizeListedFileName(file?.name);
+    if (!name) {
+      continue;
+    }
+    merged.set(name, {
+      ...file,
+      name,
+      recent_detail: null,
+    });
+  }
+
+  for (const recentFile of recentFiles || []) {
+    const name = normalizeListedFileName(recentFile?.name);
+    if (!name) {
+      continue;
+    }
+    const existing = merged.get(name);
+    merged.set(name, {
+      ...(existing || { name }),
+      name,
+      recent_detail: recentFile.recent_detail || existing?.recent_detail || null,
+    });
+  }
+
+  return [...merged.values()];
 }
 
 export async function runPrinterRequest(printer, request) {
-  const instructions = [instructionFor({ type: "control" })];
-  if (request.type !== "control") {
-    instructions.push(instructionFor(request));
-  }
-
-  const responseText = await readSocket(printer.ip, instructions);
-  return parseResponse(request, responseText);
+  return callPythonBackendJson("/v1/run-request", {
+    printer: compactPrinter(printer),
+    request,
+  }, { timeoutMs: request.type === "files" ? 15000 : DEFAULT_TIMEOUT_MS });
 }
 
 export async function getPrinterSummary(printerId, printer) {
@@ -401,254 +356,258 @@ export async function getPrinterSummary(printerId, printer) {
   }
 }
 
+export async function getPrinterDetail(printer) {
+  return callPythonBackendJson("/v1/detail", {
+    printer: compactPrinter(printer),
+  }, { timeoutMs: 5000 });
+}
+
+export async function getPrinterProduct(printer) {
+  return callPythonBackendJson("/v1/product", {
+    printer: compactPrinter(printer),
+  }, { timeoutMs: 5000 });
+}
+
+export async function getPrinterRecentFiles(printer) {
+  return callPythonBackendJson("/v1/recent-files", {
+    printer: compactPrinter(printer),
+  }, { timeoutMs: 5000 });
+}
+
+export async function getPrinterCapabilities(printer) {
+  return callPythonBackendJson("/v1/capabilities", {
+    printer: compactPrinter(printer),
+  }, { timeoutMs: 5000 });
+}
+
+export async function getPrinterDashboardData(printer) {
+  return callPythonBackendJson("/v1/dashboard-data", {
+    printer: compactPrinter(printer),
+  }, { timeoutMs: 15000 });
+}
+
 export async function getPrinterFiles(printer) {
-  const [status, files] = await Promise.all([
+  const [status, tcpFiles, detailBody, recentFilesBody] = await Promise.all([
     runPrinterRequest(printer, { type: "status" }),
     runPrinterRequest(printer, { type: "files" }),
+    getPrinterDetail(printer),
+    getPrinterRecentFiles(printer),
   ]);
 
+  const detail = detailBody?.detail || null;
+  const recentFiles = normalizeRecentFileEntries(recentFilesBody);
+  const files = mergePrinterFileEntries(tcpFiles, recentFiles);
   const currentFile = status.current_file;
-  const normalizedCurrent = currentFile ? currentFile.split("/").pop() : null;
+  const normalizedCurrent = currentFile ? normalizeListedFileName(currentFile) : null;
   let foundActive = false;
 
   for (const file of files) {
-    const normalizedFile = file.name.split("/").pop();
-    file.is_active = Boolean(currentFile && (file.name === currentFile || normalizedFile === normalizedCurrent));
+    const normalizedFile = normalizeListedFileName(file.name);
+    file.is_active = Boolean(currentFile && normalizedFile === normalizedCurrent);
     delete file.isActive;
+
+    const metadata = parseFileMetadata(file.name);
+    Object.assign(file, metadata, {
+      type_label: metadata.extension ? metadata.extension.toUpperCase() : "FILE",
+      duration_seconds: null,
+      duration_label: null,
+      remaining_seconds: null,
+      remaining_label: null,
+      layer_current: null,
+      layer_total: null,
+      progress_percent: null,
+      source: "python-sidecar",
+    });
+
+    applyRecentFileMetadata(file, file.recent_detail);
+
     if (file.is_active) {
+      file.duration_seconds = Number(detail?.printDuration || 0) || file.estimated_duration_seconds || null;
+      file.duration_label = formatDurationLabel(file.duration_seconds) || file.estimated_duration_label;
+      file.remaining_seconds = Number(detail?.estimatedTime || 0) || null;
+      file.remaining_label = formatDurationLabel(file.remaining_seconds);
+      file.layer_current = Number(detail?.printLayer || 0) || null;
+      file.layer_total = Number(detail?.targetPrintLayer || 0) || null;
+      const detailProgress = Number(detail?.printProgress);
+      file.progress_percent = Number.isFinite(detailProgress)
+        ? Math.round((detailProgress <= 1 ? detailProgress * 100 : detailProgress) * 10) / 10
+        : null;
       foundActive = true;
     }
   }
 
   if (currentFile && !foundActive) {
-    files.unshift({ name: currentFile, is_active: true });
+    const metadata = parseFileMetadata(currentFile);
+    const durationSeconds = Number(detail?.printDuration || 0) || metadata.estimated_duration_seconds || null;
+    const remainingSeconds = Number(detail?.estimatedTime || 0) || null;
+    const detailProgress = Number(detail?.printProgress);
+    files.unshift({
+      name: currentFile,
+      is_active: true,
+      ...metadata,
+      type_label: metadata.extension ? metadata.extension.toUpperCase() : "FILE",
+      duration_seconds: durationSeconds,
+      duration_label: formatDurationLabel(durationSeconds) || metadata.estimated_duration_label,
+      remaining_seconds: remainingSeconds,
+      remaining_label: formatDurationLabel(remainingSeconds),
+      layer_current: Number(detail?.printLayer || 0) || null,
+      layer_total: Number(detail?.targetPrintLayer || 0) || null,
+      progress_percent: Number.isFinite(detailProgress)
+        ? Math.round((detailProgress <= 1 ? detailProgress * 100 : detailProgress) * 10) / 10
+        : null,
+      source: "python-sidecar",
+    });
+    applyRecentFileMetadata(files[0], recentFiles.find((file) => file.name === normalizeListedFileName(currentFile))?.recent_detail);
   }
 
   return files;
 }
 
 export async function getPrinterFilesDebug(printer) {
-  const responseText = await readSocket(printer.ip, [instructionFor({ type: "control" }), instructionFor({ type: "files" })]);
-  const payload = Buffer.from(responseText, "utf8");
-  const utf8Lossy = payload.toString("utf8");
-  const extractedPaths = [...new Set((utf8Lossy.match(/\/data\/[A-Za-z0-9_\-./ ()]+\.[A-Za-z0-9]+/g) || []))];
   return {
-    byte_count: payload.length,
-    base64: payload.toString("base64"),
-    utf8_lossy: utf8Lossy,
-    extracted_paths: extractedPaths,
+    retired: true,
+    archive_file: "LEGACY_PRINTER_BACKEND_ARCHIVE.txt",
+    message: "Legacy TCP files debug has been retired from runtime after the Python backend cutover.",
+    printer: compactPrinter(printer),
   };
-}
-
-export async function getPrinterDetail(printer) {
-  return callPrinterJson(printer, "/detail", {
-    serialNumber: normalizeSerialNumber(printer.serialNumber),
-    checkCode: printer.checkCode,
-  }, { timeoutMs: 5000 });
 }
 
 export async function startPrinterFile(printer, fileName) {
-  await callPrinterJson(printer, "/control", {
-    serialNumber: normalizeSerialNumber(printer.serialNumber),
-    checkCode: printer.checkCode,
-    action: "start",
-    fileName,
-  });
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  const status = await runPrinterRequest(printer, { type: "status" });
-  const active = normalizeListedFileName(status.current_file);
-  const requested = normalizeListedFileName(fileName);
-  if (active !== requested) {
-    const suffix = active ? ` Printer is currently on: ${active}.` : "";
-    throw new Error(`Printer did not start ${requested}.${suffix}`);
-  }
-  return { success: true };
-}
-
-async function tryTcpDelete(printer, fileName) {
-  const normalized = normalizeUploadFileName(fileName);
-  if (!normalized) {
-    return;
-  }
-
-  const socket = await openPrinterSocket(printer.ip);
-  try {
-    try {
-      await sendTcpCommand(socket, "~M601 S1\r\n");
-    } catch {
-      // Ignore login failures; many firmwares still accept file commands directly.
-    }
-
-    const commands = [
-      `~M30 0:/user/${normalized}\r\n`,
-      `~M30 /data/${normalized}\r\n`,
-      `~M30 ${normalized}\r\n`,
-    ];
-    for (const command of commands) {
-      try {
-        await sendTcpCommand(socket, command, { timeoutMs: 8000 });
-      } catch {
-        // Try the next delete variant.
-      }
-    }
-    socket.write("~M602\r\n");
-  } finally {
-    socket.destroy();
-  }
+  return callPythonBackendJson("/v1/start-file", {
+    printer: compactPrinter(printer),
+    fileName: normalizeListedFileName(fileName),
+    levelingBeforePrint: false,
+  }, { timeoutMs: 15000 });
 }
 
 export async function deletePrinterFile(printer, fileName) {
-  const target = normalizeListedFileName(fileName);
-
-  await callPrinterJson(printer, "/control", {
-    serialNumber: normalizeSerialNumber(printer.serialNumber),
-    checkCode: printer.checkCode,
-    action: "del",
-    fileName: target,
-  });
-
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  let files = await getPrinterFiles(printer);
-  let stillExists = files.some((file) => normalizeListedFileName(file.name) === target);
-  if (!stillExists) {
-    return { success: true };
-  }
-
-  await tryTcpDelete(printer, target);
-  await new Promise((resolve) => setTimeout(resolve, 700));
-  files = await getPrinterFiles(printer);
-  stillExists = files.some((file) => normalizeListedFileName(file.name) === target);
-  if (stillExists) {
-    throw new Error(`Printer acknowledged delete but kept file: ${target}`);
-  }
-
-  return { success: true };
+  const normalizedFileName = normalizeListedFileName(fileName);
+  const result = await callPythonBackendJson("/v1/delete-file", {
+    printer: compactPrinter(printer),
+    fileName: normalizedFileName,
+  }, { timeoutMs: 15000 });
+  invalidateThumbnail(printer, normalizedFileName);
+  return result;
 }
 
 export async function getPrinterFileThumbnail(printer, fileName) {
-  const body = await callPrinterJson(printer, "/gcodeThumb", {
-    serialNumber: normalizeSerialNumber(printer.serialNumber),
-    checkCode: printer.checkCode,
-    fileName,
-  });
-
-  if (!body.imageData) {
-    const error = new Error(`printer did not return a thumbnail for ${fileName}`);
-    error.status = 404;
-    throw error;
+  const normalizedFileName = normalizeListedFileName(fileName);
+  const cached = getCachedThumbnail(printer, normalizedFileName);
+  if (cached) {
+    return cached;
   }
 
-  const bytes = Buffer.from(body.imageData, "base64");
-  let contentType = "application/octet-stream";
-  if (bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) {
-    contentType = "image/png";
-  } else if (bytes.subarray(0, 2).equals(Buffer.from([0x42, 0x4d]))) {
-    contentType = "image/bmp";
+  const cacheKey = getThumbnailCacheKey(printer, normalizedFileName);
+  const inflight = inflightThumbnailRequests.get(cacheKey);
+  if (inflight) {
+    return inflight;
   }
 
-  return { bytes, contentType };
+  const request = callPythonBackendBinary("/v1/thumbnail", {
+    printer: compactPrinter(printer),
+    fileName: normalizedFileName,
+  }, { timeoutMs: 15000 })
+    .then((thumbnail) => {
+      storeCachedThumbnail(printer, normalizedFileName, thumbnail);
+      return thumbnail;
+    })
+    .finally(() => {
+      inflightThumbnailRequests.delete(cacheKey);
+    });
+
+  inflightThumbnailRequests.set(cacheKey, request);
+  return request;
 }
 
 export async function uploadPrinterFile(printer, file, { fileName, printNow }) {
-  try {
-    return await uploadPrinterFileTcp(printer, file, { fileName, printNow });
-  } catch (tcpError) {
-    if (tcpError?.uploadCompleted) {
-      throw tcpError;
-    }
-
-    const form = new FormData();
-    form.append("serialNumber", normalizeSerialNumber(printer.serialNumber));
-    form.append("checkCode", printer.checkCode);
-    form.append("fileSize", String(file.buffer.length));
-    form.append("printNow", String(Boolean(printNow)));
-    form.append("levelingBeforePrint", "false");
-    form.append("flowCalibration", "false");
-    form.append("firstLayerInspection", "false");
-    form.append("timeLapseVideo", "false");
-    form.append("useMatlStation", "false");
-    form.append("gcodeToolCnt", "0");
-    form.append("materialMappings", "W10=");
-    form.append("gcodeFile", new Blob([file.buffer], { type: "application/octet-stream" }), fileName);
-
-    const timer = withTimeout(120000);
-    try {
-      const response = await fetch(`http://${printer.ip}:${PRINTER_HTTP_PORT}/uploadGcode`, {
-        method: "POST",
-        body: form,
-        signal: timer.signal,
-      });
-      const body = await response.json();
-      if (body?.code !== 0) {
-        const error = new Error(body?.message || "unknown printer error");
-        error.cause = tcpError;
-        throw error;
-      }
-      return { success: true, method: "http-fallback" };
-    } finally {
-      timer.clear();
-    }
-  }
+  const normalizedFileName = normalizeListedFileName(fileName);
+  const result = await uploadViaPythonBackend(printer, file, { fileName: normalizedFileName, printNow });
+  invalidateThumbnail(printer, normalizedFileName);
+  return result;
 }
 
 export async function setPrinterLed(printer, enabled) {
-  try {
-    await sendPrinterControlCommand(printer, HTTP_COMMANDS.LIGHT_CONTROL_CMD, {
-      status: enabled ? "open" : "close",
-    });
-    return { success: true, method: "http" };
-  } catch {
-    const tcpCommand = enabled ? "~M146 r255 g255 b255 F0" : "~M146 r0 g0 b0 F0";
-    const ok = await sendTcpControlCommand(printer, tcpCommand, { timeoutMs: 8000 });
-    if (!ok) {
-      throw new Error(`failed to ${enabled ? "enable" : "disable"} LED`);
-    }
-    return { success: true, method: "tcp-fallback" };
-  }
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: enabled ? "led_on" : "led_off",
+  }, { timeoutMs: 10000 });
 }
 
 export async function setPrinterRunoutSensor(printer, enabled) {
-  const ok = await sendTcpControlCommand(printer, enabled ? "~M405" : "~M406", { timeoutMs: 8000 });
-  if (!ok) {
-    throw new Error(`failed to ${enabled ? "enable" : "disable"} runout sensor`);
-  }
-  return { success: true };
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: enabled ? "runout_on" : "runout_off",
+  }, { timeoutMs: 10000 });
 }
 
 export async function homePrinterAxes(printer) {
-  const ok = await sendTcpControlCommand(printer, "~G28", { timeoutMs: 10000 });
-  if (!ok) {
-    throw new Error("failed to home axes");
-  }
-  return { success: true };
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: "home",
+  }, { timeoutMs: 15000 });
+}
+
+export async function clearPrinterPlatform(printer) {
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: "clear_platform",
+  }, { timeoutMs: 10000 });
+}
+
+export async function pausePrinterJob(printer) {
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: "pause",
+  }, { timeoutMs: 10000 });
+}
+
+export async function resumePrinterJob(printer) {
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: "resume",
+  }, { timeoutMs: 10000 });
 }
 
 export async function cancelPrinterJob(printer) {
-  try {
-    await sendPrinterControlCommand(printer, HTTP_COMMANDS.JOB_CONTROL_CMD, {
-      jobID: "",
-      action: "cancel",
-    });
-    return { success: true, method: "http" };
-  } catch {
-    const ok = await sendTcpControlCommand(printer, "~M26", { timeoutMs: 8000 });
-    if (!ok) {
-      throw new Error("failed to cancel print");
-    }
-    return { success: true, method: "tcp-fallback" };
-  }
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: "cancel",
+  }, { timeoutMs: 10000 });
 }
 
 export async function setPrinterTuning(printer, { speed, zOffset, chamberFan, coolingFan }) {
-  const args = {
-    zAxisCompensation: Number(zOffset) || 0,
-    speed: Number(speed) || 100,
-    chamberFan: Number(chamberFan) || 0,
-    coolingFan: Number(coolingFan) || 0,
-    coolingLeftFan: 0,
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: "tuning",
+    speed,
+    zOffset,
+    chamberFan,
+    coolingFan,
+  }, { timeoutMs: 10000 });
+}
+
+export async function setPrinterCameraPower(printer, enabled) {
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: enabled ? "camera_on" : "camera_off",
+  }, { timeoutMs: 10000 });
+}
+
+export async function setPrinterFiltration(printer, mode) {
+  const actionMap = {
+    internal: "filtration_internal",
+    external: "filtration_external",
+    off: "filtration_off",
   };
-  await sendPrinterControlCommand(printer, HTTP_COMMANDS.PRINTER_CONTROL_CMD, args);
-  return { success: true };
+
+  if (!actionMap[mode]) {
+    throw new Error(`unsupported filtration mode: ${mode}`);
+  }
+
+  return callPythonBackendJson("/v1/action", {
+    printer: compactPrinter(printer),
+    action: actionMap[mode],
+  }, { timeoutMs: 10000 });
 }
 
 export async function openCameraStream(printer) {

@@ -7,7 +7,10 @@ import { loadConfig, saveConfig } from "./config.js";
 import { AuthManager } from "./authManager.js";
 import { createAuthRouter } from "./routes/auth.js";
 import { createPrinterRouter } from "./routes/printers.js";
+import { ensurePythonBackendStarted } from "./pythonBackend.js";
 import { createSlicerBridgeRouter } from "./routes/slicerBridge.js";
+import { createNotificationRouter } from "./routes/notifications.js";
+import { createDiscordNotifier } from "./discordNotifier.js";
 
 dotenv.config();
 
@@ -19,6 +22,10 @@ const publicDir = path.join(projectRoot, "public");
 const port = Number(process.env.PORT || config.server?.port || 8080);
 const host = String(process.env.HOST || "0.0.0.0");
 const authManager = new AuthManager({ projectRoot, config });
+const discordNotifier = createDiscordNotifier(config);
+
+ensurePythonBackendStarted(projectRoot);
+discordNotifier.start();
 
 app.use(cors());
 app.use(express.json());
@@ -38,10 +45,11 @@ app.get("/health", (_req, res) => {
 });
 
 // Slicer bridge can be reached as /api/... (root mount) and /octoprint/api/...
-app.use(createSlicerBridgeRouter(config));
-app.use("/octoprint", createSlicerBridgeRouter(config));
+app.use(createSlicerBridgeRouter(config, { discordNotifier }));
+app.use("/octoprint", createSlicerBridgeRouter(config, { discordNotifier }));
 app.use("/api/auth", createAuthRouter(authManager));
-app.use("/api/printers", createPrinterRouter(config, { saveConfig, authManager }));
+app.use("/api/printers", createPrinterRouter(config, { saveConfig, authManager, discordNotifier }));
+app.use("/api/notifications", createNotificationRouter(config, { saveConfig, authManager, discordNotifier }));
 
 app.use((error, _req, res, _next) => {
   const status = error.status || 500;
